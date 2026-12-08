@@ -18,7 +18,10 @@ import time
 from dataclasses import dataclass, field
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+)
 
 from datetime import timedelta
 
@@ -38,6 +41,7 @@ from .const import (
 )
 from .modbus import (
     JupiterModbusClient,
+    ModbusConnectFailed,
     ModbusError,
     ModbusExceptionResponse,
     to_int16,
@@ -145,6 +149,11 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
         now = time.monotonic()
         data = self._data
         fatal: Exception | None = None
+        # Kam schon keine Verbindung zustande, scheitern alle weiteren
+        # Bloecke dieser Runde genauso. Sie zaehlen dann als Fehlversuch,
+        # ohne dass jeder einzeln erneut ins Leere verbindet - sonst
+        # dauert eine Runde bei ausgeschaltetem Geraet ueber eine Minute.
+        unreachable: ModbusConnectFailed | None = None
 
         for block in BLOCKS:
             state = data.blocks[block.key]
@@ -159,6 +168,8 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
 
             state.last_attempt = now
             try:
+                if unreachable is not None:
+                    raise unreachable
                 values = await self.client.read_holding(block.start, block.count)
             except ModbusExceptionResponse as err:
                 # Eine Exception ist eine Auskunft des Geraets. Sie
@@ -186,6 +197,8 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
                     )
                 continue
             except ModbusError as err:
+                if isinstance(err, ModbusConnectFailed):
+                    unreachable = err
                 state.failures += 1
                 state.exception_code = None
                 # Quality Scale "log-when-unavailable": genau eine Warnung,
@@ -228,7 +241,11 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
         if fatal is not None and not any(
             s.last_success for s in data.blocks.values()
         ):
-            raise fatal
+            # UpdateFailed, nicht die Modbus-Exception selbst: Home
+            # Assistant protokolliert UpdateFailed als eine Zeile, alles
+            # andere als "Unexpected error" mit vollem Traceback - bei einem
+            # ausgeschalteten Geraet ist das kein Programmfehler.
+            raise UpdateFailed(str(fatal)) from fatal
 
         self._integrate_energy(data, now)
         return data

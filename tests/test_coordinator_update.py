@@ -10,9 +10,12 @@ import logging
 
 import pytest
 
+from homeassistant.helpers.update_coordinator import UpdateFailed
+
 from custom_components.marstek_jupiter import const
 from custom_components.marstek_jupiter.coordinator import JupiterCoordinator
 from custom_components.marstek_jupiter.modbus import (
+    ModbusConnectFailed,
     ModbusError,
     ModbusExceptionResponse,
 )
@@ -156,8 +159,9 @@ def test_required_block_failing_from_start_raises(monkeypatch):
     client = FakeClient()
     client.fail = {b.start: ModbusError("weg") for b in const.BLOCKS}
     coordinator = _make(client)
-    with pytest.raises(ModbusError):
+    with pytest.raises(UpdateFailed, match="weg") as err:
         _run(coordinator, 1000.0, monkeypatch)
+    assert isinstance(err.value.__cause__, ModbusError)
 
 
 def test_required_block_failing_later_does_not_raise(monkeypatch):
@@ -193,3 +197,29 @@ def test_implausible_value_is_rejected(monkeypatch, caplog):
     data = _run(coordinator, 1000.0, monkeypatch)
     assert data.rejected >= 1
     assert const.ADDR_GRID_POWER not in data.registers
+
+
+def test_unreachable_device_is_tried_once_per_round(monkeypatch, caplog):
+    """Kein Verbindungsaufbau -> die restlichen Bloecke nicht einzeln
+    anfragen, aber trotzdem als Fehlversuch zaehlen."""
+    caplog.set_level(logging.DEBUG, logger=LOGGER)
+    client = FakeClient()
+    coordinator = _make(client)
+    _run(coordinator, 1000.0, monkeypatch)
+
+    client.fail = {b.start: ModbusConnectFailed("weg") for b in const.BLOCKS}
+    now = 1000.0
+    for _ in range(const.FAILURES_BEFORE_UNAVAILABLE):
+        client.calls.clear()
+        now += 10
+        data = _run(coordinator, now, monkeypatch)
+        assert client.calls == [const.BLOCKS[0].start]
+
+    fast = [b.key for b in const.BLOCKS if b.tier == const.TIER_FAST]
+    assert all(not data.healthy(key) for key in fast)
+    assert len(_records(caplog, logging.WARNING)) == len(fast)
+
+    client.fail.clear()
+    _run(coordinator, now + 10, monkeypatch)
+    assert all(data.healthy(key) for key in fast)
+    assert len(_records(caplog, logging.INFO)) == len(fast)

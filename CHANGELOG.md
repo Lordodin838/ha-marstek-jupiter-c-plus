@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.4.0b2
+
+Test version, not released. Found while testing 1.4.0b1 with the Elfin
+switched off.
+
+Testversion, nicht veröffentlicht. Gefunden beim Test von 1.4.0b1 mit
+ausgeschaltetem Elfin.
+
+### Fixed
+
+- **Device off at startup: one log line instead of a traceback.** If no
+  block had ever been read, the coordinator passed the Modbus error on
+  unchanged, and Home Assistant logged it as "Unexpected error" with a
+  full traceback. It now raises `UpdateFailed`, which Home Assistant logs
+  as a single line before retrying the setup.
+- **Unreachable device: one connection attempt per round.** When the
+  connection could not be opened, every block of the round tried again on
+  its own, three times each. With the Elfin off, one round took over a
+  minute and the setup hung in "initializing" just as long. The remaining
+  blocks now count as failed without a new attempt.
+
+### Behoben
+
+- **Gerät beim Start aus: eine Protokollzeile statt Traceback.** Wurde
+  noch nie ein Block gelesen, gab der Coordinator den Modbus-Fehler
+  unverändert weiter, und Home Assistant protokollierte ihn als
+  „Unexpected error“ mit vollem Traceback. Jetzt kommt `UpdateFailed`,
+  das Home Assistant als eine Zeile protokolliert, bevor es die
+  Einrichtung erneut versucht.
+- **Gerät nicht erreichbar: ein Verbindungsversuch je Runde.** Kam keine
+  Verbindung zustande, versuchte es jeder Block der Runde noch einmal
+  selbst, jeweils dreimal. Bei ausgeschaltetem Elfin dauerte eine Runde
+  über eine Minute, und die Einrichtung hing genauso lange auf
+  „Initialisierung“. Die restlichen Blöcke zählen jetzt ohne neuen Versuch
+  als Fehlversuch.
+
 ## 1.4.0b1
 
 Test version, not released. All Silver rules of the Home Assistant

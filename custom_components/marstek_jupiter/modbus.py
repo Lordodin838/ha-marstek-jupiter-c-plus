@@ -44,6 +44,14 @@ class ModbusConnectionError(ModbusError):
     """Verbindung steht nicht oder ist abgerissen."""
 
 
+class ModbusConnectFailed(ModbusConnectionError):
+    """Der Verbindungsaufbau selbst ist gescheitert - Geraet nicht erreichbar.
+
+    Anders als eine Zeitueberschreitung bei einer einzelnen Anfrage
+    betrifft das jede weitere Anfrage genauso.
+    """
+
+
 class ModbusResponseError(ModbusError):
     """Antwort kam an, passt aber nicht zur Anfrage."""
 
@@ -103,7 +111,7 @@ class JupiterModbusClient:
             )
         except (OSError, asyncio.TimeoutError) as err:
             self._reader = self._writer = None
-            raise ModbusConnectionError(
+            raise ModbusConnectFailed(
                 f"Verbindung zu {self._host}:{self._port} nicht moeglich: {err}"
             ) from err
 
