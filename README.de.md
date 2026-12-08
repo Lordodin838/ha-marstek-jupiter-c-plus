@@ -455,7 +455,8 @@ zwischen −30 und 70 °C.
 <summary><b>Tests</b></summary>
 
 `python3 -m pytest tests/` läuft ohne Home Assistant (Python
-3.11 oder neuer). Ein Simulator bildet die Eigenheiten des Geräts nach:
+3.12 oder neuer; die CI prüft 3.12, 3.13 und 3.14 – Letzteres nutzt
+Home Assistant 2026.12). Ein Simulator bildet die Eigenheiten des Geräts nach:
 höchstens 8 Register, Exception bei Bereichsüberschreitung, verirrte
 und verspätete Antworten. Geprüft werden unter anderem:
 

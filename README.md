@@ -448,7 +448,7 @@ returns e.g. 65516 = −2.0 °C. It is accepted between −30 and 70 °C.
 <summary><b>Tests</b></summary>
 
 `python3 -m pytest tests/` runs without Home Assistant
-(Python 3.11 or newer). A simulator reproduces the device's quirks: at
+(Python 3.12 or newer; CI runs 3.12, 3.13 and 3.14 – the latter is what Home Assistant 2026.12 uses). A simulator reproduces the device's quirks: at
 most 8 registers, exceptions when a range is exceeded, stray and late
 responses. Among other things it checks that:
 
