@@ -161,12 +161,14 @@ async def _async_reload(hass: HomeAssistant, entry: JupiterConfigEntry) -> None:
     await hass.config_entries.async_reload(entry.entry_id)
 
 
-# Entitaeten, die es bis 1.0.0 gab und die entfallen sind. Ihre
+# Entitaeten, die entfallen sind (bis 1.0.0, temperature_raw bis 1.2.7 -
+# lieferte denselben Wert wie temperature). Ihre
 # Registrierungen werden beim Start entfernt, sonst stuenden sie in der
 # Geraeteansicht als "wird nicht mehr bereitgestellt" herum.
 RETIRED_KEYS: tuple[str, ...] = (
     "diag_0012",
     "diag_0023",
+    "temperature_raw",
     *(f"status_{addr:04x}" for addr in (0x1000, 0x1001, 0x1002, 0x1003, 0x1009, 0x100A)),
 )
 

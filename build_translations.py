@@ -35,7 +35,6 @@ SENSOR_NAMES = {
     "cell_voltage_min": ("Zellspannung min", "Cell voltage min"),
     "cell_voltage_delta": ("Zellspannungs-Differenz", "Cell voltage delta"),
     "temperature": ("Temperatur", "Temperature"),
-    "temperature_raw": ("Temperatur roh", "Temperature raw"),
     "error_code": ("Fehlercode", "Error code"),
     "error_text": ("Fehlercode Klartext", "Error description"),
     "device_id": ("Geräte-ID", "Device ID"),

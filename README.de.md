@@ -96,7 +96,7 @@ HACS installiert kann das nicht passieren.
 
 ## Entitäten
 
-48 Entitäten am Gerät „Marstek Jupiter C+". Jede lässt sich in der
+47 Entitäten am Gerät „Marstek Jupiter C+". Jede lässt sich in der
 Oberfläche umbenennen.
 
 **Leistung und Batterie** · alle 10 s
@@ -148,8 +148,8 @@ Zelle davon.
 | Geräte-ID, Gerätetyp | 60 s |
 | MAC-Adresse, Kommunikationsmodul-Firmware | 1 h |
 
-Standardmäßig abgeschaltet: *Geräte-ID*, *Gerätetyp (Code)*, *MAC-Adresse*
-und *Temperatur roh*.
+Standardmäßig abgeschaltet: *Geräte-ID*, *Gerätetyp (Code)* und
+*MAC-Adresse*.
 
 <details>
 <summary><b>Registerkarte</b></summary>

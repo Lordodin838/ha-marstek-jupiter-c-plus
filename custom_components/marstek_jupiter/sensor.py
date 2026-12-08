@@ -399,18 +399,6 @@ SENSORS: tuple[JupiterSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
     ),
-    JupiterSensorDescription(
-        key="temperature_raw",
-        translation_key="temperature_raw",
-        addresses=(ADDR_TEMPERATURE,),
-        value_fn=_scaled_signed(ADDR_TEMPERATURE, 0.1, 1),
-        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
-        device_class=SensorDeviceClass.TEMPERATURE,
-        state_class=SensorStateClass.MEASUREMENT,
-        suggested_display_precision=1,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-    ),
     # --- Fehlercode -------------------------------------------------------
     # 0x0011 am 18.09.2026 identifiziert: hm2mqtt meldete dreimal Fehler
     # 426, das Register stand in denselben Fenstern auf 1062 = 0x426.

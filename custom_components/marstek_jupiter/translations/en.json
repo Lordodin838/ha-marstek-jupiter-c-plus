@@ -168,9 +168,6 @@
       "temperature": {
         "name": "Temperature"
       },
-      "temperature_raw": {
-        "name": "Temperature raw"
-      },
       "error_code": {
         "name": "Error code"
       },

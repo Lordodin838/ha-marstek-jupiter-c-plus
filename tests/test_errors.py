@@ -92,4 +92,5 @@ def test_retired_entities():
     from custom_components.marstek_jupiter import sensor as sn
     keys = {d.key for d in sn.SENSORS}
     assert not sorted(keys & set(RETIRED_KEYS))
-    assert len(RETIRED_KEYS) == 8
+    assert len(RETIRED_KEYS) == 9
+    assert "temperature_raw" in RETIRED_KEYS

@@ -95,7 +95,7 @@ case. Installing via HACS avoids this entirely.
 
 ## Entities
 
-48 entities on the device “Marstek Jupiter C+”. Each one can be renamed
+47 entities on the device “Marstek Jupiter C+”. Each one can be renamed
 in the UI.
 
 **Power and battery** · every 10 s
@@ -146,8 +146,7 @@ Below 50 mV the pack is healthy; above 100 mV a cell is drifting away.
 | Device ID, device type | 60 s |
 | MAC address, communication module firmware | 1 h |
 
-Disabled by default: *Device ID*, *Device type (code)*, *MAC address* and
-*Temperature raw*.
+Disabled by default: *Device ID*, *Device type (code)* and *MAC address*.
 
 <details>
 <summary><b>Register map</b></summary>
