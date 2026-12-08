@@ -51,7 +51,19 @@ Getestet mit Firmware 142.37.213.110, Gerätetyp Jupiter C 800 W.
 2. *Herunterladen* und Home Assistant neu starten
 3. *Einstellungen → Geräte & Dienste → Integration hinzufügen →
    Marstek Jupiter C+*
-4. IP-Adresse des Umsetzers eingeben – fertig
+4. Daten des Umsetzers eingeben – fertig
+
+| Feld | Standard | Bedeutung |
+|---|---|---|
+| IP-Adresse | – | Adresse des Elfin-Umsetzers (im Router fest vergeben) |
+| Port | 502 | Modbus-TCP-Port, wie im Elfin eingestellt |
+| Modbus-Adresse des Geräts | 1 | Adresse des Jupiter am RS485-Bus |
+
+Bei der Einrichtung liest die Integration das Gerät einmal zur Probe;
+ist der Umsetzer nicht erreichbar oder schon belegt, erscheint *Keine
+Antwort*. Das Gerät wird über seine MAC-Adresse erkannt: Es lässt sich
+nicht doppelt einrichten, und ein erneutes Hinzufügen mit neuer
+IP-Adresse aktualisiert den bestehenden Eintrag.
 
 Neue Versionen meldet Home Assistant danach von selbst unter
 *Einstellungen → Updates*.
@@ -112,11 +124,12 @@ Oberfläche umbenennen.
 | Batterie Lade- / Entladeleistung ³ | W |
 | Ladezustand | % |
 | Batteriespannung | V |
-| Temperatur | °C |
+| Temperatur ⁴ | °C |
 
 ¹ positiv = Abgabe, negativ = Bezug<br>
 ² PV − Netzleistung; positiv = laden, negativ = entladen<br>
-³ aus ² aufgeteilt, jeweils nur positiv – Ladeleistung beim Laden, Entladeleistung beim Entladen
+³ aus ² aufgeteilt, jeweils nur positiv – Ladeleistung beim Laden, Entladeleistung beim Entladen<br>
+⁴ Temperatur im Gerät, folgt der Umgebung; −30 bis 70 °C
 
 **Energie** · für das Energie-Dashboard
 
@@ -237,13 +250,15 @@ actions:
 
 *Einstellungen → Geräte & Dienste → Marstek Jupiter C+ → Konfigurieren*
 
-| Einstellung | Standard |
-|---|---|
-| Schneller Takt (Leistungen, Ladezustand) | 10 s |
-| Langsamer Takt (Zähler, Versionen) | 60 s |
-| Statusflags | 300 s |
-| Zeitüberschreitung | 5 s |
-| Pause zwischen zwei Anfragen | 0,15 s |
+| Einstellung | Standard | Bereich |
+|---|---|---|
+| Schneller Takt (Leistungen, Ladezustand) | 10 s | 5–300 s |
+| Langsamer Takt (Zähler, Versionen) | 60 s | 30–3600 s |
+| Statusflags | 300 s | 30–3600 s |
+| Zeitüberschreitung | 5 s | 1–30 s |
+| Pause zwischen zwei Anfragen | 0,15 s | 0–2 s |
+
+Änderungen wirken sofort, die Integration lädt sich dafür neu.
 
 > Faustregel: **lieber wenige Anfragen langsam als viele schnell.** Die
 > Zeitüberschreitung nicht unter 5 s setzen – sonst trifft eine späte
@@ -252,6 +267,11 @@ actions:
 ---
 
 ## Dienste
+
+Beide Dienste stehen bereit, sobald Home Assistant gestartet ist. Bei
+mehreren eingerichteten Jupiter wählt das optionale `entry_id` das
+Gerät; bei nur einem wird es automatisch genommen. Ist kein Jupiter
+geladen, bricht der Dienst mit einer Fehlermeldung ab.
 
 <details>
 <summary><b><code>marstek_jupiter.register_dump</code> – Registerabzug</b></summary>

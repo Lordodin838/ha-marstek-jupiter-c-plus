@@ -50,7 +50,19 @@ Tested with firmware 142.37.213.110, device type Jupiter C 800 W.
 2. *Download* and restart Home Assistant
 3. *Settings → Devices & services → Add integration →
    Marstek Jupiter C+*
-4. Enter the IP address of the converter – done
+4. Enter the converter's details – done
+
+| Field | Default | Meaning |
+|---|---|---|
+| IP address | – | Address of the Elfin converter (give it a fixed IP in your router) |
+| Port | 502 | Modbus TCP port set in the Elfin |
+| Modbus unit ID | 1 | Address of the Jupiter on the RS485 bus |
+
+Setup reads the device once to check the connection; it fails with
+*No response* if the converter is unreachable or already in use. The MAC
+address of the Jupiter identifies the device, so the same device cannot
+be added twice – adding it again with a new IP address updates the
+existing entry.
 
 Home Assistant then reports new versions on its own under
 *Settings → Updates*.
@@ -111,11 +123,12 @@ in the UI.
 | Battery charge / discharge power ³ | W |
 | State of charge | % |
 | Battery voltage | V |
-| Temperature | °C |
+| Temperature ⁴ | °C |
 
 ¹ positive = export, negative = import<br>
 ² PV − grid power; positive = charging, negative = discharging<br>
-³ split from ², each only positive – charge power while charging, discharge power while discharging
+³ split from ², each only positive – charge power while charging, discharge power while discharging<br>
+⁴ temperature inside the device, follows the surroundings; −30 to 70 °C
 
 **Energy** · for the Energy dashboard
 
@@ -233,13 +246,15 @@ actions:
 
 *Settings → Devices & services → Marstek Jupiter C+ → Configure*
 
-| Option | Default |
-|---|---|
-| Fast interval (power, state of charge) | 10 s |
-| Slow interval (counters, versions) | 60 s |
-| Status flags | 300 s |
-| Timeout | 5 s |
-| Pause between requests | 0.15 s |
+| Option | Default | Range |
+|---|---|---|
+| Fast interval (power, state of charge) | 10 s | 5–300 s |
+| Slow interval (counters, versions) | 60 s | 30–3600 s |
+| Status flags | 300 s | 30–3600 s |
+| Timeout | 5 s | 1–30 s |
+| Pause between requests | 0.15 s | 0–2 s |
+
+Changes take effect immediately; the integration reloads itself.
 
 > Rule of thumb: **few requests slowly beat many requests fast.** Do not
 > set the timeout below 5 s – otherwise a late response arrives and is
@@ -248,6 +263,11 @@ actions:
 ---
 
 ## Services
+
+Both actions are available as soon as Home Assistant has started. With
+more than one Jupiter set up, pick the device with the optional
+`entry_id`; with a single one it is used automatically. If no Jupiter is
+loaded, the action stops with an error message.
 
 <details>
 <summary><b><code>marstek_jupiter.register_dump</code> – register dump</b></summary>
