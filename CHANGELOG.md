@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0b3
+
+Test version, not released. Found while testing 2.0.0b2 on the real
+device.
+
+Testversion, nicht veröffentlicht. Gefunden beim Test von 2.0.0b2 am
+echten Gerät.
+
+### Fixed
+
+- **"Reconfigure" reloaded the integration twice** and Home Assistant
+  logged a warning ("has an update listener and should use it for
+  scheduling a reload"). A loaded entry is now reloaded only by its own
+  update listener, and only if the connection actually changed. An entry
+  waiting for a retry – typically because the device got a new IP
+  address – is reloaded by the dialog itself. The same applies when the
+  same device is added again with a new address.
+
+### Behoben
+
+- **„Neu konfigurieren“ lud die Integration doppelt neu**, und Home
+  Assistant schrieb eine Warnung ins Protokoll („has an update listener
+  and should use it for scheduling a reload“). Ein geladener Eintrag wird
+  jetzt nur über seinen eigenen Update-Listener neu geladen, und nur, wenn
+  sich die Verbindung wirklich geändert hat. Ein Eintrag, der auf einen
+  neuen Versuch wartet – typisch, wenn das Gerät eine neue IP-Adresse
+  bekommen hat –, wird vom Dialog selbst neu geladen. Dasselbe gilt, wenn
+  dasselbe Gerät mit neuer Adresse erneut hinzugefügt wird.
+
 ## 2.0.0b2
 
 Test version, not released. Found while testing 2.0.0b1 on the real

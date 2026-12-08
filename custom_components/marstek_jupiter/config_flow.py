@@ -143,9 +143,16 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
                 _LOGGER.debug("Verbindungstest fehlgeschlagen: %s", err)
                 errors["base"] = "cannot_connect"
             else:
-                await self.async_set_unique_id(info["mac"] or host)
+                existing = await self.async_set_unique_id(info["mac"] or host)
+                # Ein geladener Eintrag laedt ueber seinen Update-Listener
+                # selbst neu; Home Assistant soll das nicht ein zweites Mal
+                # tun (und warnt sonst im Protokoll).
                 self._abort_if_unique_id_configured(
-                    updates={CONF_HOST: host}
+                    updates={CONF_HOST: host},
+                    reload_on_update=(
+                        existing is None
+                        or existing.state is not ConfigEntryState.LOADED
+                    ),
                 )
                 model = DEVICE_TYPES.get(info["device_type"], "Jupiter C+")
                 return self.async_create_entry(
@@ -196,15 +203,11 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
                     # Geraet keine, ist es nicht dasselbe - wrong_device.
                     await self.async_set_unique_id(info["mac"])
                     self._abort_if_unique_id_mismatch(reason="wrong_device")
-                    return self.async_update_reload_and_abort(
-                        entry, data_updates=user_input
-                    )
+                    return self._finish_reconfigure(entry, user_input)
                 await self.async_set_unique_id(host)
                 if host != entry.unique_id:
                     self._abort_if_unique_id_configured()
-                return self.async_update_reload_and_abort(
-                    entry, unique_id=host, data_updates=user_input
-                )
+                return self._finish_reconfigure(entry, user_input, unique_id=host)
 
         current = {**entry.data, **(user_input or {})}
         schema = vol.Schema(
@@ -222,6 +225,33 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reconfigure", data_schema=ha_schema(schema), errors=errors
         )
+
+    def _finish_reconfigure(
+        self,
+        entry: ConfigEntry,
+        user_input: dict[str, Any],
+        unique_id: str | None = None,
+    ) -> ConfigFlowResult:
+        """Neue Verbindung speichern und neu laden.
+
+        Nicht ueber async_update_reload_and_abort: das laedt selbst neu,
+        und der Update-Listener der Integration taete es ein zweites Mal -
+        Home Assistant warnt dann im Protokoll. Ein geladener Eintrag laedt
+        ueber den Listener neu, sobald sich die Daten aendern. Ein Eintrag,
+        der gerade auf einen neuen Versuch wartet (typisch: das Geraet hat
+        eine neue IP-Adresse bekommen), hat keinen Listener - den laedt
+        dieser Flow selbst neu.
+        """
+        changed = self.hass.config_entries.async_update_entry(
+            entry,
+            data={**entry.data, **user_input},
+            unique_id=unique_id if unique_id is not None else entry.unique_id,
+        )
+        if entry.state is not ConfigEntryState.LOADED:
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        elif not changed:
+            _LOGGER.debug("Verbindung unveraendert, kein Neuladen noetig")
+        return self.async_abort(reason="reconfigure_successful")
 
     @staticmethod
     @callback

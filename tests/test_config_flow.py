@@ -20,17 +20,43 @@ from custom_components.marstek_jupiter.modbus import JupiterModbusClient, Modbus
 
 class _Entry:
     def __init__(self, unique_id, data=None, options=None):
+        self.entry_id = f"id-{unique_id}"
         self.unique_id = unique_id
         self.data = data or {}
         self.options = options or {}
+        self.state = ConfigEntryState.NOT_LOADED
+
+
+class _ConfigEntries:
+    """Wie hass.config_entries: Eintraege lesen, aendern, neu laden."""
+
+    def __init__(self, entries):
+        self.entries = list(entries)
+        self.reloads: list[str] = []
+
+    def async_entries(self, _domain):
+        return self.entries
+
+    def async_update_entry(self, entry, *, data=None, unique_id=None):
+        changed = (data is not None and data != entry.data) or (
+            unique_id is not None and unique_id != entry.unique_id
+        )
+        if data is not None:
+            entry.data = data
+        if unique_id is not None:
+            entry.unique_id = unique_id
+        if changed and entry.state is ConfigEntryState.LOADED:
+            # Update-Listener der Integration
+            self.reloads.append(entry.entry_id)
+        return changed
+
+    def async_schedule_reload(self, entry_id):
+        self.reloads.append(entry_id)
 
 
 class _Hass:
     def __init__(self, entries=()):
-        entries = list(entries)
-        self.config_entries = type(
-            "CE", (), {"async_entries": staticmethod(lambda _domain: entries)}
-        )()
+        self.config_entries = _ConfigEntries(entries)
 
 
 def _flow(entries=()):
@@ -173,12 +199,34 @@ async def test_reconfigure_form_shows_current_connection():
     assert defaults == {CONF_HOST: "10.0.0.5", CONF_PORT: 8899, const.CONF_UNIT_ID: 3}
 
 
-async def test_reconfigure_same_device_updates_and_reloads(sim_port):
+async def test_reconfigure_waiting_entry_is_reloaded_by_the_flow(sim_port):
+    """Eintrag wartet auf einen neuen Versuch (Geraet hat neue IP): kein
+    Update-Listener, also laedt der Flow selbst neu."""
     entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5", CONF_PORT: 502, const.CONF_UNIT_ID: 1})
-    result = await _reconfigure(entry).async_step_reconfigure(_input(sim_port))
+    flow = _reconfigure(entry)
+    result = await flow.async_step_reconfigure(_input(sim_port))
     assert result == {"type": "abort", "reason": "reconfigure_successful"}
     assert entry.data == _input(sim_port)
-    assert entry.reloaded is True
+    assert flow.hass.config_entries.reloads == [entry.entry_id]
+
+
+async def test_reconfigure_loaded_entry_reloads_once(sim_port):
+    """Geladener Eintrag: nur der Update-Listener laedt neu, nicht auch noch
+    der Flow - sonst warnt Home Assistant (gefunden mit 2.0.0b2)."""
+    entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5", CONF_PORT: 502, const.CONF_UNIT_ID: 1})
+    entry.state = ConfigEntryState.LOADED
+    flow = _reconfigure(entry)
+    await flow.async_step_reconfigure(_input(sim_port))
+    assert flow.hass.config_entries.reloads == [entry.entry_id]
+
+
+async def test_reconfigure_unchanged_loaded_entry_is_not_reloaded(sim_port):
+    entry = _Entry(MAC, data=_input(sim_port))
+    entry.state = ConfigEntryState.LOADED
+    flow = _reconfigure(entry)
+    result = await flow.async_step_reconfigure(_input(sim_port))
+    assert result["reason"] == "reconfigure_successful"
+    assert flow.hass.config_entries.reloads == []
 
 
 async def test_reconfigure_other_device_is_rejected(sim_port):
@@ -286,3 +334,20 @@ async def test_unrelated_running_entries_are_left_alone(single_sim, sim_port):
     result = await _flow([other]).async_step_user(_input(sim_port))
     assert result["type"] == "create_entry"
     assert running.connected
+
+
+async def test_readding_loaded_device_leaves_reload_to_its_listener(sim_port):
+    entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5"})
+    entry.state = ConfigEntryState.LOADED
+    flow = _flow([entry])
+    with pytest.raises(AbortFlow):
+        await flow.async_step_user(_input(sim_port))
+    assert flow.reload_on_update is False
+
+
+async def test_readding_waiting_device_lets_home_assistant_reload(sim_port):
+    entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5"})
+    flow = _flow([entry])
+    with pytest.raises(AbortFlow):
+        await flow.async_step_user(_input(sim_port))
+    assert flow.reload_on_update is True

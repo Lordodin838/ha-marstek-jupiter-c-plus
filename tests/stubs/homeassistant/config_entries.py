@@ -72,7 +72,8 @@ class ConfigFlow(_FlowHelpers):
                 return entry
         return None
 
-    def _abort_if_unique_id_configured(self, updates=None, **kwargs):
+    def _abort_if_unique_id_configured(self, updates=None, reload_on_update=True, **kwargs):
+        self.reload_on_update = reload_on_update
         for entry in self.hass.config_entries.async_entries(self.domain):
             if entry.unique_id == self.unique_id:
                 if updates:
@@ -93,11 +94,6 @@ class ConfigFlow(_FlowHelpers):
         ):
             raise AbortFlow(reason)
 
-    def async_update_reload_and_abort(self, entry, *, data_updates=None, **kwargs):
-        if data_updates:
-            entry.data = {**entry.data, **data_updates}
-        entry.reloaded = True
-        return ConfigFlowResult(type="abort", reason="reconfigure_successful")
 
 
 class OptionsFlow(_FlowHelpers):
