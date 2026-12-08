@@ -1,0 +1,131 @@
+# Self-assessment against the Home Assistant Integration Quality Scale
+# https://developers.home-assistant.io/docs/core/integration-quality-scale/
+#
+# Home Assistant grades only integrations that ship with Home Assistant
+# itself. This is a custom integration, so the tier below is our own
+# assessment, not an official grade. The file uses the same format as
+# core integrations, so every rule can be checked one by one.
+#
+# Reached tier: Bronze
+#
+# status: done   – rule is met
+#         todo   – rule is not met yet
+#         exempt – rule does not apply (comment says why)
+
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: done
+    comment: |
+      Each register block has its own interval: 10 s for power and state
+      of charge, 60 s for counters, 300 s for status flags, 1 h for MAC
+      and firmware. The first three are adjustable in the options.
+  brands:
+    status: done
+    comment: Icon and logo ship with the integration (brand/).
+  common-modules:
+    status: done
+    comment: Coordinator in coordinator.py, base entity in entity.py.
+  config-flow: done
+  config-flow-test-coverage:
+    status: done
+    comment: 100 % in tests/test_config_flow.py, against a Modbus simulator.
+  dependency-transparency:
+    status: done
+    comment: No requirements; Modbus TCP is implemented in modbus.py.
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: |
+      The integration provides no triggers. The event
+      marstek_jupiter_error is documented under "Error notifications".
+  entity-event-setup:
+    status: exempt
+    comment: Entities do not subscribe to events; they read the coordinator.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry:
+    status: done
+    comment: Unique ID is the MAC address of the Elfin, otherwise the host.
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable:
+    status: done
+    comment: Each entity becomes unavailable when its own register block fails.
+  integration-owner: done
+  log-when-unavailable:
+    status: todo
+    comment: |
+      A warning is logged once when a block fails; recovery is not logged
+      yet.
+  parallel-updates:
+    status: todo
+    comment: PARALLEL_UPDATES is not set in sensor.py and binary_sensor.py.
+  reauthentication-flow:
+    status: exempt
+    comment: The device has no authentication.
+  test-coverage:
+    status: todo
+    comment: About 78 %, below the required 95 %.
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: |
+      The Elfin EW11 is a generic RS485 gateway. Nothing on the network
+      identifies a Jupiter C+ behind it.
+  discovery-update-info:
+    status: exempt
+    comment: No discovery, see above.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: todo
+  docs-supported-devices: todo
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: todo
+  dynamic-devices:
+    status: exempt
+    comment: Each config entry is exactly one device.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations:
+    status: todo
+    comment: Messages of the actions and of the setup are not translated yet.
+  icon-translations:
+    status: todo
+    comment: The error text sensor sets its icon in code (_attr_icon).
+  reconfiguration-flow:
+    status: todo
+    comment: Changing the IP address requires removing and re-adding.
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: Each config entry is exactly one device.
+
+  # Platinum
+  async-dependency:
+    status: done
+    comment: Own asyncio Modbus client, no third-party library.
+  inject-websession:
+    status: exempt
+    comment: The integration does not use HTTP.
+  strict-typing: todo

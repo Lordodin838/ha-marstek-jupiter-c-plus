@@ -13,6 +13,7 @@
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/releases"><img src="https://img.shields.io/github/v/release/Lordodin838/ha-marstek-jupiter-c-plus?label=Version" alt="Version"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS"></a>
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lordodin838/ha-marstek-jupiter-c-plus/validate.yml?label=Tests" alt="Tests"></a>
+  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Bronze-CD7F32" alt="Quality Scale: Bronze"></a>
 </p>
 
 <p align="center">
@@ -494,6 +495,22 @@ responses. Among other things it checks that:
 - a stray response does not corrupt the state of charge
 - 20 concurrent requests stay separate
 - the energy counters are correct and do not bridge outages
+
+</details>
+
+<details>
+<summary><b>Integration Quality Scale</b></summary>
+
+Home Assistant grades integrations on its
+[Integration Quality Scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/)
+from Bronze to Platinum – but only integrations that ship with Home
+Assistant itself. Custom integrations, including those in the
+Marketplace, get no official grade.
+
+This integration follows the rules anyway. The current self-assessment
+is **Bronze**: all Bronze rules are met. Every rule with its status
+(`done`, `todo`, `exempt`) and a short reason is in
+[`quality_scale.yaml`](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml).
 
 </details>
 
