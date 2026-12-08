@@ -1,9 +1,15 @@
 # Changelog
 
-## 1.2.8
+## 1.3.0
 
-First step towards the Home Assistant Integration Quality Scale: the Bronze
-rules are now met.
+First step towards the Home Assistant Integration Quality Scale: all Bronze
+rules are now met. Minor version step because actions are now registered
+differently and an entity (the duplicate "Temperature raw") was removed.
+
+Erster Schritt zur Home Assistant Integration Quality Scale: alle
+Bronze-Regeln sind erfüllt. Neue Nebenversion, weil die Dienste jetzt anders
+registriert werden und eine Entität (das Duplikat „Temperatur roh“) entfallen
+ist.
 
 ### Changed
 
