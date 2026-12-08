@@ -9,11 +9,13 @@ import socket
 import pytest
 
 import simulator
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.data_entry_flow import AbortFlow
 
 from custom_components.marstek_jupiter import config_flow as cf
 from custom_components.marstek_jupiter import const
+from custom_components.marstek_jupiter.modbus import JupiterModbusClient, ModbusError
 
 
 class _Entry:
@@ -223,3 +225,64 @@ async def test_reconfigure_legacy_entry_onto_other_entry_is_rejected(sim_port, m
     other = _Entry("127.0.0.1", data={CONF_HOST: "127.0.0.1"})
     with pytest.raises(AbortFlow, match="already_configured"):
         await _reconfigure(entry, [other]).async_step_reconfigure(_input(sim_port))
+
+
+# --- Der Elfin nimmt nur eine Verbindung an --------------------------------
+# Gefunden beim Test von 1.4.0b3 am echten Geraet: "Neu konfigurieren" mit
+# unveraenderter Adresse scheiterte mit "Keine Antwort", weil die laufende
+# Integration die einzige Verbindung hielt.
+
+
+class _LoadedEntry(_Entry):
+    def __init__(self, unique_id, client, data):
+        super().__init__(unique_id, data=data)
+        self.state = ConfigEntryState.LOADED
+        coordinator = type("C", (), {"client": client})()
+        self.runtime_data = type("RT", (), {"coordinator": coordinator})()
+
+
+@pytest.fixture
+async def single_sim(monkeypatch):
+    monkeypatch.setattr(
+        "custom_components.marstek_jupiter.modbus.RELEASE_PAUSE", 0.01
+    )
+    sim = simulator.JupiterSimulator(single_connection=True)
+    port = await sim.start()
+    running = JupiterModbusClient("127.0.0.1", port, timeout=1, message_wait=0)
+    assert await running.read_holding(0x0010, 1) == [90]
+    yield port, running
+    await running.close()
+    await sim.stop()
+
+
+async def test_second_connection_is_refused_by_the_simulator(single_sim):
+    port, _running = single_sim
+    with pytest.raises(ModbusError):
+        await cf._probe("127.0.0.1", port, 1)
+
+
+async def test_reconfigure_releases_the_running_connection(single_sim):
+    port, running = single_sim
+    entry = _LoadedEntry(MAC, running, _input(port))
+    result = await _reconfigure(entry).async_step_reconfigure(_input(port))
+    assert result["reason"] == "reconfigure_successful"
+    # Die laufende Abfrage verbindet danach von selbst wieder
+    assert await running.read_holding(0x0010, 1) == [90]
+
+
+async def test_adding_same_device_again_releases_and_aborts(single_sim):
+    port, running = single_sim
+    entry = _LoadedEntry(MAC, running, _input(port))
+    flow = _flow([entry])
+    with pytest.raises(AbortFlow, match="already_configured"):
+        await flow.async_step_user(_input(port))
+    assert await running.read_holding(0x0010, 1) == [90]
+
+
+async def test_unrelated_running_entries_are_left_alone(single_sim, sim_port):
+    port, running = single_sim
+    other = _LoadedEntry("aa:bb:cc:dd:ee:ff", running, _input(port))
+    # Neues Geraet auf einem anderen Port: die laufende Verbindung bleibt
+    result = await _flow([other]).async_step_user(_input(sim_port))
+    assert result["type"] == "create_entry"
+    assert running.connected

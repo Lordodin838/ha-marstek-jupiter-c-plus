@@ -61,8 +61,13 @@ class JupiterSimulator:
         unit: int = 1,
         stray_before: int = 0,
         delay_first: float = 0.0,
+        single_connection: bool = False,
     ) -> None:
         self.unit = unit
+        # Wie der Elfin: nur eine Verbindung gleichzeitig. Eine zweite wird
+        # sofort wieder geschlossen.
+        self.single_connection = single_connection
+        self._open = 0
         # Anzahl verirrter Antworten, die vor der richtigen gesendet werden
         self.stray_before = stray_before
         # Verzoegerung der ersten Antwort - bildet den Fall nach, in dem
@@ -88,6 +93,10 @@ class JupiterSimulator:
     async def _handle(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
+        if self.single_connection and self._open:
+            writer.close()
+            return
+        self._open += 1
         try:
             while True:
                 header = await reader.readexactly(6)
@@ -115,6 +124,7 @@ class JupiterSimulator:
         except (asyncio.IncompleteReadError, ConnectionError):
             pass
         finally:
+            self._open -= 1
             writer.close()
 
     def _respond(self, tid: int, unit: int, function: int, body: bytes) -> bytes:

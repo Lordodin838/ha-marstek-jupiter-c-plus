@@ -28,10 +28,15 @@ from __future__ import annotations
 import asyncio
 import logging
 import struct
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 _LOGGER = logging.getLogger(__name__)
 
 MAX_REGISTERS = 8
+
+# Pause nach dem Freigeben der Verbindung, siehe JupiterModbusClient.released
+RELEASE_PAUSE: float = 0.5
 """Geraetelimit. Nicht erhoehen - darueber antwortet der Jupiter mit
 Exception 3 (illegal data value)."""
 
@@ -114,6 +119,23 @@ class JupiterModbusClient:
             raise ModbusConnectFailed(
                 f"Verbindung zu {self._host}:{self._port} nicht moeglich: {err}"
             ) from err
+
+    @asynccontextmanager
+    async def released(self) -> AsyncIterator[None]:
+        """Verbindung fuer die Dauer des Blocks abgeben.
+
+        Der Elfin nimmt nur eine Verbindung an. Will ein zweiter Client -
+        etwa der Verbindungstest beim Neu-Konfigurieren - dasselbe Geraet
+        erreichen, muss die laufende Abfrage ihre Verbindung so lange
+        freigeben. Das Lock haelt die Abfrage an; danach baut sie die
+        Verbindung von selbst wieder auf.
+        """
+        async with self._lock:
+            await self.close()
+            # Der Umsetzer braucht einen Moment, bis er die alte Verbindung
+            # vergessen hat.
+            await asyncio.sleep(RELEASE_PAUSE)
+            yield
 
     async def close(self) -> None:
         writer, self._writer, self._reader = self._writer, None, None

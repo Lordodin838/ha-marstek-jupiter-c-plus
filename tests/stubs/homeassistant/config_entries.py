@@ -80,6 +80,9 @@ class ConfigFlow(_FlowHelpers):
                 raise AbortFlow("already_configured")
 
 
+    def _async_current_entries(self, include_ignore=None):
+        return list(self.hass.config_entries.async_entries(self.domain))
+
     def _get_reconfigure_entry(self):
         assert self.source == SOURCE_RECONFIGURE
         return self.reconfigure_entry

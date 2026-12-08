@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.0.0b2
+
+Test version, not released. Found while testing 2.0.0b1 on the real
+device.
+
+Testversion, nicht veröffentlicht. Gefunden beim Test von 2.0.0b1 am
+echten Gerät.
+
+### Fixed
+
+- **"Reconfigure" always failed with "No response".** The Elfin accepts
+  only one connection, and the running integration was holding it, so
+  the connection test could not get through – even with the correct
+  address. The running poll now releases its connection for the test and
+  reconnects afterwards. Adding the same device again (to update its IP
+  address) had the same problem and is fixed too.
+
+### Behoben
+
+- **„Neu konfigurieren“ scheiterte immer mit „Keine Antwort“.** Der Elfin
+  nimmt nur eine Verbindung an, und die laufende Integration hielt sie –
+  der Verbindungstest kam deshalb nicht durch, auch mit richtiger
+  Adresse. Die laufende Abfrage gibt ihre Verbindung für den Test jetzt
+  frei und verbindet danach wieder. Dasselbe Problem hatte das erneute
+  Hinzufügen desselben Geräts (um die IP-Adresse zu aktualisieren); auch
+  das ist behoben.
+
 ## 2.0.0b1
 
 Test version, not released. The integration now meets every rule of the

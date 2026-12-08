@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import logging
+from contextlib import AsyncExitStack
 from typing import Any
 
 import voluptuous as vol
 
 from homeassistant.config_entries import (
     ConfigEntry,
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
@@ -57,7 +59,9 @@ async def _probe(host: str, port: int, unit_id: int) -> dict[str, Any]:
     """Verbindung pruefen und Geraet identifizieren."""
     client = JupiterModbusClient(host=host, port=port, unit_id=unit_id)
     try:
-        await client.connect()
+        # read_holding verbindet selbst und versucht es bis zu dreimal -
+        # nach dem Freigeben einer laufenden Verbindung braucht der
+        # Umsetzer manchmal einen zweiten Anlauf.
         # 0x0021-0x0025 endet genau am letzten gueltigen Register. Ein
         # Block darueber hinaus wuerde komplett scheitern.
         tail = await client.read_holding(0x0021, 5)
@@ -77,6 +81,40 @@ async def _probe(host: str, port: int, unit_id: int) -> dict[str, Any]:
         await client.close()
 
 
+async def _probe_releasing(
+    clients: list[JupiterModbusClient], host: str, port: int, unit_id: int
+) -> dict[str, Any]:
+    """Wie _probe, aber laufende Verbindungen zum Geraet vorher freigeben.
+
+    Der Elfin nimmt nur eine Verbindung an. Laeuft die Integration schon,
+    haelt sie diese eine Verbindung - ohne Freigabe scheitert der Test
+    sonst immer mit "Keine Antwort", auch bei richtiger Adresse.
+    """
+    async with AsyncExitStack() as stack:
+        for client in clients:
+            await stack.enter_async_context(client.released())
+        return await _probe(host, port, unit_id)
+
+
+def _running_clients(
+    entries: list[ConfigEntry], host: str | None = None, port: int | None = None
+) -> list[JupiterModbusClient]:
+    """Clients geladener Eintraege - alle oder nur die zu host:port."""
+    clients: list[JupiterModbusClient] = []
+    for entry in entries:
+        if getattr(entry, "state", None) is not ConfigEntryState.LOADED:
+            continue
+        if host is not None and (
+            entry.data.get(CONF_HOST) != host
+            or entry.data.get(CONF_PORT, DEFAULT_PORT) != port
+        ):
+            continue
+        runtime = getattr(entry, "runtime_data", None)
+        if runtime is not None:
+            clients.append(runtime.coordinator.client)
+    return clients
+
+
 def _is_mac(value: str | None) -> bool:
     return value is not None and value.count(":") == 5
 
@@ -93,9 +131,13 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             host = user_input[CONF_HOST]
+            port = user_input[CONF_PORT]
+            running = _running_clients(
+                self._async_current_entries(), host, port
+            )
             try:
-                info = await _probe(
-                    host, user_input[CONF_PORT], user_input[CONF_UNIT_ID]
+                info = await _probe_releasing(
+                    running, host, port, user_input[CONF_UNIT_ID]
                 )
             except ModbusError as err:
                 _LOGGER.debug("Verbindungstest fehlgeschlagen: %s", err)
@@ -130,9 +172,20 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             host = user_input[CONF_HOST]
+            port = user_input[CONF_PORT]
+            # Die eigene Verbindung immer freigeben (es ist ja vermutlich
+            # dasselbe Geraet), dazu jede andere zu genau dieser Adresse.
+            own = _running_clients([entry])
+            running = own + [
+                client
+                for client in _running_clients(
+                    self._async_current_entries(), host, port
+                )
+                if client not in own
+            ]
             try:
-                info = await _probe(
-                    host, user_input[CONF_PORT], user_input[CONF_UNIT_ID]
+                info = await _probe_releasing(
+                    running, host, port, user_input[CONF_UNIT_ID]
                 )
             except ModbusError as err:
                 _LOGGER.debug("Verbindungstest fehlgeschlagen: %s", err)
