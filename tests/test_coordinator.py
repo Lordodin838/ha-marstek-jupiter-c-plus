@@ -1,8 +1,6 @@
 """Pruefung: Coordinator, Energiezaehler, always_update."""
 from __future__ import annotations
 
-import pytest
-
 from custom_components.marstek_jupiter import const
 from custom_components.marstek_jupiter.coordinator import (
     ENERGY_CHARGE,

@@ -246,8 +246,6 @@ def test_unloaded_entry_is_not_used():
 
 
 def test_config_is_ui_only_and_services_register_in_async_setup():
-    import asyncio
-
     import custom_components.marstek_jupiter as integration
 
     assert integration.CONFIG_SCHEMA is not None

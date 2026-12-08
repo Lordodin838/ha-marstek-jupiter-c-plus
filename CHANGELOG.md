@@ -25,6 +25,11 @@ ist.
 - **Temperature sensor renamed:** "Temperature (unconfirmed)" is now
   "Temperature". Only the displayed name changes; entity ID, history and
   statistics stay.
+- **README:** new section on removing the integration; setup fields, option
+  ranges and the availability of the actions are now documented.
+- **Tests:** the setup dialog and the options are now fully covered (100 %),
+  including the connection test against the simulator. CI runs on Python
+  3.12, 3.13 and 3.14 (the latter is what Home Assistant 2026.12 uses).
 
 ### Removed
 
@@ -32,9 +37,6 @@ ist.
   register with the same scaling as "Temperature" – a leftover from the old
   YAML package, which had a raw and a filtered temperature. Its registry
   entry is cleaned up on startup.
-- **README:** new section on removing the integration.
-- **Tests:** the setup dialog and the options are now fully covered (100 %),
-  including the connection test against the simulator.
 
 ### Geändert
 
@@ -52,6 +54,12 @@ ist.
 - **Temperatursensor umbenannt:** „Temperatur (unbestätigt)“ heißt jetzt
   „Temperatur“. Nur der angezeigte Name ändert sich; Entity-ID, Verlauf und
   Statistiken bleiben.
+- **README:** neuer Abschnitt zum Entfernen der Integration; Felder der
+  Einrichtung, Wertebereiche der Einstellungen und die Verfügbarkeit der
+  Dienste sind jetzt beschrieben.
+- **Tests:** Einrichtungsdialog und Optionen sind jetzt vollständig abgedeckt
+  (100 %), inklusive Verbindungstest gegen den Simulator. Die CI prüft auf
+  Python 3.12, 3.13 und 3.14 (Letzteres nutzt Home Assistant 2026.12).
 
 ### Entfernt
 
@@ -59,9 +67,6 @@ ist.
   dasselbe Register mit derselben Umrechnung wie „Temperatur“ – ein
   Überbleibsel des alten YAML-Pakets, das eine rohe und eine gefilterte
   Temperatur hatte. Der Registereintrag wird beim Start aufgeräumt.
-- **README:** neuer Abschnitt zum Entfernen der Integration.
-- **Tests:** Einrichtungsdialog und Optionen sind jetzt vollständig abgedeckt
-  (100 %), inklusive Verbindungstest gegen den Simulator.
 
 ---
 

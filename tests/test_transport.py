@@ -205,7 +205,7 @@ async def test_reconnect_mid_session():
     )
     try:
         r1 = await client.read_holding(0x0001, 1)
-        r2 = await client.read_holding(0x0009, 1)
+        await client.read_holding(0x0009, 1)
 
         # Verbindung ist jetzt tot (drop_after=2 erschoepft).
         # Retries sollen self-reconnect ausloesen - der Server laeuft noch.

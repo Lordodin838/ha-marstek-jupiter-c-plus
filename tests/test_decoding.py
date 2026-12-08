@@ -1,8 +1,6 @@
 """Pruefung: Wertwandlung."""
 from __future__ import annotations
 
-import struct
-
 from custom_components.marstek_jupiter import const
 from custom_components.marstek_jupiter.modbus import to_ascii, to_int16, to_uint32
 from simulator import REGISTERS
