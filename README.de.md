@@ -64,7 +64,8 @@ Getestet mit Firmware 142.37.213.110, Gerätetyp Jupiter C 800 W – siehe
 |---|---|
 | Jupiter C 800 W | getestet, Firmware 142.37.213.110 |
 | Jupiter C 600 W / 1000 W, Jupiter E 600 W / 800 W / 1000 W | erkannt am Gerätetyp, nicht getestet |
-| Umsetzer Elfin EW11 / EE11 | über Modbus TCP, Einstellungen siehe *Installation* |
+| Umsetzer Elfin EE11C (LAN) | getestet, Einstellungen siehe *Installation* |
+| Umsetzer Elfin EW11 (WLAN) | gleiche Modbus-TCP-Funktion, nicht getestet |
 | Venus-Serie und andere Marstek-Speicher | nicht unterstützt, andere Registerkarte |
 
 Die Registerkarte stammt aus Messungen an einem Gerät. Andere Modelle der

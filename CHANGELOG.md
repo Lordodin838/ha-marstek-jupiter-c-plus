@@ -107,8 +107,8 @@ Integration Quality Scale sind erfüllt.
   the address; newer Home Assistant versions log it at info level instead
   of as an error.
 - **Icons** of the error text sensor and both actions are in `icons.json`.
-- **README:** new sections *Use cases*, *Supported devices* and *Known
-  limitations*; how to change the connection.
+- **README:** new sections *Use cases*, *Supported devices* (tested with
+  the Elfin EE11C) and *Known limitations*; how to change the connection.
 - **Quality scale:** self-assessment raised to Gold.
 
 ### Neu
@@ -128,8 +128,9 @@ Integration Quality Scale sind erfüllt.
   Info-Stufe statt als Fehler.
 - **Symbole** des Fehlertext-Sensors und beider Dienste stehen in
   `icons.json`.
-- **README:** neue Abschnitte *Wofür*, *Unterstützte Geräte* und *Bekannte
-  Einschränkungen*; wie man die Verbindung ändert.
+- **README:** neue Abschnitte *Wofür*, *Unterstützte Geräte* (getestet
+  mit dem Elfin EE11C) und *Bekannte Einschränkungen*; wie man die
+  Verbindung ändert.
 - **Quality Scale:** Selbsteinschätzung auf Gold angehoben.
 
 ## 1.4.0b2

@@ -63,7 +63,8 @@ Tested with firmware 142.37.213.110, device type Jupiter C 800 W – see
 |---|---|
 | Jupiter C 800 W | tested, firmware 142.37.213.110 |
 | Jupiter C 600 W / 1000 W, Jupiter E 600 W / 800 W / 1000 W | recognised by device type, not tested |
-| Elfin EW11 / EE11 converter | via Modbus TCP, settings under *Installation* |
+| Elfin EE11C converter (Ethernet) | tested, settings under *Installation* |
+| Elfin EW11 converter (Wi-Fi) | same Modbus TCP function, not tested |
 | Venus series and other Marstek batteries | not supported, different register map |
 
 The register map comes from measurements on one device. Other models of
