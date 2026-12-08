@@ -64,6 +64,9 @@ class BlockState:
     last_attempt: float = 0.0
     failures: int = 0
     exception_code: int | None = None
+    # Ein Ausfall wurde als Warnung gemeldet. Die naechste erfolgreiche
+    # Lesung meldet dann einmal, dass der Block wieder da ist.
+    reported: bool = False
 
     @property
     def healthy(self) -> bool:
@@ -160,23 +163,42 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
             except ModbusExceptionResponse as err:
                 # Eine Exception ist eine Auskunft des Geraets. Sie
                 # bedeutet meist, dass die Registerkarte nicht mehr zur
-                # Firmware passt - protokollieren, nicht wiederholen.
+                # Firmware passt. Einmal warnen - bei jedem weiteren
+                # Versuch nur noch auf Debug, sonst stuende dieselbe
+                # Zeile jede Runde im Protokoll. Ein anderer Code wird
+                # wieder gemeldet.
                 state.failures += 1
+                changed = err.code != state.exception_code
                 state.exception_code = err.code
-                _LOGGER.warning(
-                    "Block %s (0x%04X-0x%04X) abgelehnt: Modbus-Exception %d. "
-                    "Bei geaenderter Firmware die Registerkarte pruefen.",
-                    block.key, block.start, block.end, err.code,
-                )
+                if not state.reported or changed:
+                    state.reported = True
+                    _LOGGER.warning(
+                        "Block %s (0x%04X-0x%04X) abgelehnt: Modbus-Exception "
+                        "%d. Bei geaenderter Firmware die Registerkarte "
+                        "pruefen.",
+                        block.key, block.start, block.end, err.code,
+                    )
+                else:
+                    _LOGGER.debug(
+                        "Block %s weiter abgelehnt: Modbus-Exception %d "
+                        "(%d. Fehlversuch)",
+                        block.key, err.code, state.failures,
+                    )
                 continue
             except ModbusError as err:
                 state.failures += 1
                 state.exception_code = None
-                level = (
-                    logging.WARNING
-                    if state.failures == FAILURES_BEFORE_UNAVAILABLE
-                    else logging.DEBUG
-                )
+                # Quality Scale "log-when-unavailable": genau eine Warnung,
+                # wenn die Entitaeten des Blocks nicht verfuegbar werden,
+                # davor und danach nur Debug.
+                if (
+                    state.failures >= FAILURES_BEFORE_UNAVAILABLE
+                    and not state.reported
+                ):
+                    state.reported = True
+                    level = logging.WARNING
+                else:
+                    level = logging.DEBUG
                 _LOGGER.log(
                     level,
                     "Block %s (0x%04X-0x%04X) nicht gelesen (%d. Fehlversuch): %s",
@@ -186,6 +208,13 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
                     fatal = err
                 continue
 
+            if state.reported:
+                _LOGGER.info(
+                    "Block %s (0x%04X-0x%04X) wieder gelesen, nach %d "
+                    "Fehlversuchen",
+                    block.key, block.start, block.end, state.failures,
+                )
+                state.reported = False
             data.requests += 1
             state.failures = 0
             state.exception_code = None

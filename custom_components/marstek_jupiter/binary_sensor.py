@@ -17,6 +17,10 @@ from .const import ADDR_STATUS_INVERTER, ADDR_STATUS_PV, block_for_address
 from .coordinator import JupiterCoordinator
 from .entity import JupiterEntity
 
+# Alle Werte kommen aus dem Coordinator, keine Entitaet fragt selbst beim
+# Geraet an. 0 = keine Begrenzung noetig (Quality Scale "parallel-updates").
+PARALLEL_UPDATES = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class JupiterBinaryDescription(BinarySensorEntityDescription):

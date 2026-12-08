@@ -67,6 +67,10 @@ from .modbus import to_ascii, to_int16, to_uint32
 
 _LOGGER = logging.getLogger(__name__)
 
+# Alle Werte kommen aus dem Coordinator, keine Entitaet fragt selbst beim
+# Geraet an. 0 = keine Begrenzung noetig (Quality Scale "parallel-updates").
+PARALLEL_UPDATES = 0
+
 
 @dataclass(frozen=True, kw_only=True)
 class JupiterSensorDescription(SensorEntityDescription):

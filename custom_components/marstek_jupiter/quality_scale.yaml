@@ -6,7 +6,7 @@
 # assessment, not an official grade. The file uses the same format as
 # core integrations, so every rule can be checked one by one.
 #
-# Reached tier: Bronze
+# Reached tier: Silver
 #
 # status: done   – rule is met
 #         todo   – rule is not met yet
@@ -68,19 +68,21 @@ rules:
     comment: Each entity becomes unavailable when its own register block fails.
   integration-owner: done
   log-when-unavailable:
-    status: todo
+    status: done
     comment: |
-      A warning is logged once when a block fails; recovery is not logged
-      yet.
+      Per register block: one warning when its entities become
+      unavailable, one info line when it is read again.
   parallel-updates:
-    status: todo
-    comment: PARALLEL_UPDATES is not set in sensor.py and binary_sensor.py.
+    status: done
+    comment: PARALLEL_UPDATES = 0, all entities read from the coordinator.
   reauthentication-flow:
     status: exempt
     comment: The device has no authentication.
   test-coverage:
-    status: todo
-    comment: About 78 %, below the required 95 %.
+    status: done
+    comment: |
+      About 98 %. Setup, unload, the actions and the coordinator run
+      against a Modbus simulator over real TCP.
 
   # Gold
   devices: done

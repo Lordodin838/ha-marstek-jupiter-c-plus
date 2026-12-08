@@ -41,8 +41,9 @@ from .modbus import (
 _LOGGER = logging.getLogger(__name__)
 
 # Gruendlich durchsuchte Bereiche. Hier wird bei Fehlschlag halbiert,
-# deshalb werden auch isolierte Einzelregister gefunden - etwa 0x002A,
-# das jede Stichprobensuche uebersieht.
+# deshalb werden die Raender gueltiger Bereiche genau gefunden.
+# EHRLICHE GRENZE: ein Einzelregister mitten in einem sonst leeren
+# 8er-Block (etwa 0x002A) faellt durch die Abkuerzung in _discover.
 SCAN_RANGES: tuple[tuple[int, int, str], ...] = (
     (0x0000, 0x03FF, "Datenblock"),
     (0x1000, 0x13FF, "Statusflags"),

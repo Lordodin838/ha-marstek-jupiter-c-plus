@@ -13,7 +13,7 @@
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/releases"><img src="https://img.shields.io/github/v/release/Lordodin838/ha-marstek-jupiter-c-plus?label=Version" alt="Version"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS"></a>
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lordodin838/ha-marstek-jupiter-c-plus/validate.yml?label=Tests" alt="Tests"></a>
-  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Bronze-CD7F32" alt="Quality Scale: Bronze"></a>
+  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Silver-C0C0C0" alt="Quality Scale: Silver"></a>
 </p>
 
 <p align="center">
@@ -518,7 +518,7 @@ Assistant eingebaut sind. Eigene Integrationen, auch die im Marktplatz,
 bekommen keine offizielle Stufe.
 
 Diese Integration richtet sich trotzdem nach den Regeln. Die aktuelle
-Selbsteinschätzung ist **Bronze**: alle Bronze-Regeln sind erfüllt. Jede
+Selbsteinschätzung ist **Silber**: alle Bronze- und Silber-Regeln sind erfüllt. Jede
 Regel mit Stand (`done` = erfüllt, `todo` = offen, `exempt` = entfällt)
 und kurzer Begründung steht in [`quality_scale.yaml`](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml).
 

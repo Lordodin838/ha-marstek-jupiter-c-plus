@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.4.0b1
+
+Test version, not released. All Silver rules of the Home Assistant
+Integration Quality Scale are now met.
+
+Testversion, nicht veröffentlicht. Alle Silber-Regeln der Home Assistant
+Integration Quality Scale sind erfüllt.
+
+### Changed
+
+- **Log when a register block fails and recovers.** One warning when the
+  entities of a block become unavailable, one info line when the block is
+  read again. A Modbus exception (register map does not match the
+  firmware) was logged on every poll; it is now logged once per code.
+- **`PARALLEL_UPDATES = 0`** for sensors and binary sensors: all values
+  come from the coordinator.
+- **Tests:** coverage up from 78 % to 98 %. Setup, unload, removal, both
+  actions and the polling logic now run against the Modbus simulator.
+- **Quality scale:** self-assessment raised to Silver.
+
+### Known limitation
+
+- `register_dump` skips an isolated register in the middle of an
+  otherwise empty block of eight, such as `0x002A`. The code comment
+  claimed otherwise and is corrected.
+
+### Geändert
+
+- **Protokoll bei Ausfall und Rückkehr eines Registerblocks.** Eine
+  Warnung, wenn die Entitäten eines Blocks nicht verfügbar werden, eine
+  Info-Zeile, wenn der Block wieder gelesen wird. Eine Modbus-Exception
+  (Registerkarte passt nicht zur Firmware) stand bisher bei jeder Abfrage
+  im Protokoll; jetzt einmal je Code.
+- **`PARALLEL_UPDATES = 0`** für Sensoren und Binärsensoren: alle Werte
+  kommen aus dem Coordinator.
+- **Tests:** Abdeckung von 78 % auf 98 %. Einrichten, Entladen,
+  Entfernen, beide Dienste und die Abfragelogik laufen jetzt gegen den
+  Modbus-Simulator.
+- **Quality Scale:** Selbsteinschätzung auf Silber angehoben.
+
+### Bekannte Einschränkung
+
+- `register_dump` übergeht ein einzelnes Register mitten in einem sonst
+  leeren 8er-Block, etwa `0x002A`. Der Code-Kommentar behauptete das
+  Gegenteil und ist korrigiert.
+
 ## 1.3.0
 
 First step towards the Home Assistant Integration Quality Scale: all Bronze
