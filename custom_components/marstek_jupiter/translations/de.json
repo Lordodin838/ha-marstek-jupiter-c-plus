@@ -166,10 +166,10 @@
         "name": "Zellspannungs-Differenz"
       },
       "temperature": {
-        "name": "Temperatur (unbestätigt)"
+        "name": "Temperatur"
       },
       "temperature_raw": {
-        "name": "Temperatur roh (unbestätigt)"
+        "name": "Temperatur roh"
       },
       "error_code": {
         "name": "Fehlercode"

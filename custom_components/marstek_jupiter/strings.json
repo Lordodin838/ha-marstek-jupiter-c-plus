@@ -166,10 +166,10 @@
         "name": "Cell voltage delta"
       },
       "temperature": {
-        "name": "Temperature (unconfirmed)"
+        "name": "Temperature"
       },
       "temperature_raw": {
-        "name": "Temperature raw (unconfirmed)"
+        "name": "Temperature raw"
       },
       "error_code": {
         "name": "Error code"

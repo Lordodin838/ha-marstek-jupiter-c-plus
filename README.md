@@ -111,7 +111,7 @@ in the UI.
 | Battery charge / discharge power ³ | W |
 | State of charge | % |
 | Battery voltage | V |
-| Temperature (unconfirmed) | °C |
+| Temperature | °C |
 
 ¹ positive = export, negative = import<br>
 ² PV − grid power; positive = charging, negative = discharging<br>
@@ -156,7 +156,7 @@ Disabled by default: *Device ID*, *Device type (code)*, *MAC address* and
 |---|---|
 | `0x0001`–`0x000C` | PV1–4 voltage, current, power each |
 | `0x000D` | Grid power, **int16** |
-| `0x000E` | Temperature (unconfirmed), **int16** |
+| `0x000E` | Temperature, **int16** |
 | `0x000F` | Battery voltage |
 | `0x0010` | State of charge |
 | `0x0011` | Error code (decimal; the manual lists it in hex) |

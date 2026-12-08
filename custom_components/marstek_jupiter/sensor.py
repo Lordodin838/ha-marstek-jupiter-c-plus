@@ -385,8 +385,10 @@ SENSORS: tuple[JupiterSensorDescription, ...] = (
     # Innen- beziehungsweise Umgebungstemperatur: glatte Kurve, Minimum vor
     # Sonnenaufgang, Maximum am fruehen Nachmittag, und der Wert folgt der
     # Umgebung statt der Last. Unter null zaehlt das Register als int16
-    # weiter (65516 = -2,0 Grad, gemessen bei Frost). "unbestaetigt" bleibt stehen, bis es jemand
-    # auf einem zweiten Geraet nachvollzieht.
+    # weiter (65516 = -2,0 Grad, gemessen bei Frost). Bis 1.2.7 hiess der
+    # Sensor "Temperatur (unbestaetigt)". Der Zusatz ist entfallen; dass
+    # 0x000E die Innen-/Umgebungstemperatur ist, bleibt aber eine Ableitung
+    # aus dem Verlauf, keine Herstellerangabe.
     JupiterSensorDescription(
         key="temperature",
         translation_key="temperature",

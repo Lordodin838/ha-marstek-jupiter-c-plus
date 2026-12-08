@@ -16,6 +16,9 @@ rules are now met.
   validation error instead of a generic one.
 - **Setup only through the UI**: a `marstek_jupiter:` entry in
   `configuration.yaml` is rejected with a notice.
+- **Temperature sensors renamed:** "Temperature (unconfirmed)" is now
+  "Temperature", "Temperature raw (unconfirmed)" is now "Temperature raw".
+  Only the displayed name changes; entity IDs, history and statistics stay.
 - **README:** new section on removing the integration.
 - **Tests:** the setup dialog and the options are now fully covered (100 %),
   including the connection test against the simulator.
@@ -33,6 +36,10 @@ rules are now met.
   allgemeinen Fehlers aus.
 - **Einrichtung nur über die Oberfläche**: ein Eintrag `marstek_jupiter:` in
   der `configuration.yaml` wird mit Hinweis abgelehnt.
+- **Temperatursensoren umbenannt:** „Temperatur (unbestätigt)“ heißt jetzt
+  „Temperatur“, „Temperatur roh (unbestätigt)“ heißt „Temperatur roh“. Nur
+  der angezeigte Name ändert sich; Entity-IDs, Verlauf und Statistiken
+  bleiben.
 - **README:** neuer Abschnitt zum Entfernen der Integration.
 - **Tests:** Einrichtungsdialog und Optionen sind jetzt vollständig abgedeckt
   (100 %), inklusive Verbindungstest gegen den Simulator.

@@ -112,7 +112,7 @@ Oberfläche umbenennen.
 | Batterie Lade- / Entladeleistung ³ | W |
 | Ladezustand | % |
 | Batteriespannung | V |
-| Temperatur (unbestätigt) | °C |
+| Temperatur | °C |
 
 ¹ positiv = Abgabe, negativ = Bezug<br>
 ² PV − Netzleistung; positiv = laden, negativ = entladen<br>
@@ -158,7 +158,7 @@ und *Temperatur roh*.
 |---|---|
 | `0x0001`–`0x000C` | PV1–4 je Spannung, Strom, Leistung |
 | `0x000D` | Netzleistung, **int16** |
-| `0x000E` | Temperatur (unbestätigt), **int16** |
+| `0x000E` | Temperatur, **int16** |
 | `0x000F` | Batteriespannung |
 | `0x0010` | Ladezustand |
 | `0x0011` | Fehlercode (dezimal, Handbuch hexadezimal) |
