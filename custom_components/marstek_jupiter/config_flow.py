@@ -76,6 +76,10 @@ async def _probe(host: str, port: int, unit_id: int) -> dict[str, Any]:
         await client.close()
 
 
+def _is_mac(value: str | None) -> bool:
+    return value is not None and value.count(":") == 5
+
+
 class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
     """Einrichtungsdialog."""
 
@@ -107,6 +111,62 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user", data_schema=STEP_USER, errors=errors
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """IP-Adresse, Port oder Modbus-Adresse aendern, ohne neu einzurichten.
+
+        Entitaeten, Verlauf und Optionen bleiben. Es muss derselbe Jupiter
+        antworten - erkannt an der MAC-Adresse. Aeltere Eintraege ohne MAC
+        (Firmware ohne Block 0x1100) sind an die IP-Adresse gebunden; dort
+        laesst sich die Identitaet nicht pruefen, die neue Adresse wird
+        dann die neue Kennung.
+        """
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            host = user_input[CONF_HOST]
+            try:
+                info = await _probe(
+                    host, user_input[CONF_PORT], user_input[CONF_UNIT_ID]
+                )
+            except ModbusError as err:
+                _LOGGER.debug("Verbindungstest fehlgeschlagen: %s", err)
+                errors["base"] = "cannot_connect"
+            else:
+                if info["mac"] is not None or _is_mac(entry.unique_id):
+                    # Ein Eintrag mit MAC verlangt dieselbe MAC. Liefert das
+                    # Geraet keine, ist es nicht dasselbe - wrong_device.
+                    await self.async_set_unique_id(info["mac"])
+                    self._abort_if_unique_id_mismatch(reason="wrong_device")
+                    return self.async_update_reload_and_abort(
+                        entry, data_updates=user_input
+                    )
+                await self.async_set_unique_id(host)
+                if host != entry.unique_id:
+                    self._abort_if_unique_id_configured()
+                return self.async_update_reload_and_abort(
+                    entry, unique_id=host, data_updates=user_input
+                )
+
+        current = {**entry.data, **(user_input or {})}
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_HOST, default=current.get(CONF_HOST, "")): str,
+                vol.Optional(
+                    CONF_PORT, default=current.get(CONF_PORT, DEFAULT_PORT)
+                ): vol.All(vol.Coerce(int), vol.Range(1, 65535)),
+                vol.Optional(
+                    CONF_UNIT_ID,
+                    default=current.get(CONF_UNIT_ID, DEFAULT_UNIT_ID),
+                ): vol.All(vol.Coerce(int), vol.Range(0, 247)),
+            }
+        )
+        return self.async_show_form(
+            step_id="reconfigure", data_schema=schema, errors=errors
         )
 
     @staticmethod

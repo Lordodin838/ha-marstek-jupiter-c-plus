@@ -133,8 +133,12 @@ def test_read_register_connection_error_raises(tmp_path):
     async def scenario():
         hass = FakeHass(Broken(), str(tmp_path))
         services.async_setup_services(hass)
-        with pytest.raises(HomeAssistantError, match="weg"):
+        with pytest.raises(HomeAssistantError) as err:
             await _call(hass, SERVICE_READ_REGISTER, {"address": 1})
+        assert err.value.translation_key == "read_failed"
+        assert err.value.translation_placeholders == {
+            "address": "0001", "error": "weg",
+        }
 
     asyncio.run(scenario())
 

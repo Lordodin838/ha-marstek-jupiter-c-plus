@@ -18,15 +18,24 @@ import time
 from dataclasses import dataclass, field
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
 )
 
+try:
+    # Neuere Home-Assistant-Versionen: ein nicht erreichbares Geraet wird
+    # nur auf Info-Stufe protokolliert, nicht als Fehler.
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:  # pragma: no cover - aeltere Versionen
+    UpdateFailedUnreachable = UpdateFailed
+
 from datetime import timedelta
 
 from .const import (
     BLOCKS,
+    DOMAIN,
     FAILURES_BEFORE_UNAVAILABLE,
     GRID_POWER_LIMIT,
     TIER_FAST,
@@ -245,10 +254,35 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
             # Assistant protokolliert UpdateFailed als eine Zeile, alles
             # andere als "Unexpected error" mit vollem Traceback - bei einem
             # ausgeschalteten Geraet ist das kein Programmfehler.
-            raise UpdateFailed(str(fatal)) from fatal
+            raise self._update_failed(fatal) from fatal
 
         self._integrate_energy(data, now)
         return data
+
+    def _update_failed(self, err: Exception) -> UpdateFailed:
+        """Uebersetzbare Fehlermeldung fuer Home Assistant.
+
+        Bis etwa 2025 war UpdateFailed eine schlichte Exception ohne
+        Uebersetzung - dort bleibt es beim Text. Mindestversion ist 2024.11.
+        """
+        unreachable = isinstance(err, ModbusConnectFailed)
+        cls = UpdateFailedUnreachable if unreachable else UpdateFailed
+        if not issubclass(UpdateFailed, HomeAssistantError):  # pragma: no cover
+            return cls(str(err))
+        if unreachable:
+            return cls(
+                translation_domain=DOMAIN,
+                translation_key="unreachable",
+                translation_placeholders={
+                    "host": str(getattr(self.client, "host", "?")),
+                    "error": str(err),
+                },
+            )
+        return cls(
+            translation_domain=DOMAIN,
+            translation_key="update_failed",
+            translation_placeholders={"error": str(err)},
+        )
 
     def _integrate_energy(self, data: JupiterData, now: float) -> None:
         """Leistung zu Energie aufsummieren (Trapezregel).

@@ -9,13 +9,24 @@
           "port": "Port",
           "unit_id": "Modbus-Adresse des Geräts"
         }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "description": "Neue Adresse des Umsetzers, etwa nach einem Router-Wechsel. Die Verbindung wird vor dem Speichern geprüft; Entitäten, Verlauf und Einstellungen bleiben erhalten.",
+        "data": {
+          "host": "IP-Adresse",
+          "port": "Port",
+          "unit_id": "Modbus-Adresse des Geräts"
+        }
       }
     },
     "error": {
       "cannot_connect": "Keine Antwort. IP-Adresse, Port und die Einstellungen des Umsetzers prüfen - und ob noch ein anderes Programm auf dem Umsetzer hängt; er verträgt nur eine Verbindung."
     },
     "abort": {
-      "already_configured": "Dieses Gerät ist bereits eingerichtet."
+      "already_configured": "Dieses Gerät ist bereits eingerichtet.",
+      "reconfigure_successful": "Die Verbindung wurde geändert.",
+      "wrong_device": "Unter dieser Adresse antwortet ein anderer Jupiter. Für ein zweites Gerät bitte die Integration ein weiteres Mal hinzufügen."
     }
   },
   "options": {
@@ -74,6 +85,29 @@
     "device_error": {
       "title": "Marstek Jupiter C+ meldet Fehler {code_hex}",
       "description": "Das Gerät meldet den Fehlercode **{code_hex}** (Registerwert {code}): {text}.\n\nDie Meldung verschwindet von selbst, sobald das Gerät wieder 0 meldet. Fehlertabelle: Benutzerhandbuch, Abschnitt 5.1."
+    }
+  },
+  "exceptions": {
+    "no_loaded_entry": {
+      "message": "Keine geladene Jupiter-Integration gefunden."
+    },
+    "unknown_entry": {
+      "message": "Keine Jupiter-Instanz mit entry_id '{entry_id}' gefunden."
+    },
+    "multiple_entries": {
+      "message": "Mehrere Jupiter-Instanzen vorhanden ({titles}). Bitte 'entry_id' im Aufruf angeben."
+    },
+    "read_failed": {
+      "message": "Register 0x{address} nicht gelesen: {error}"
+    },
+    "no_registers": {
+      "message": "Das Gerät hat geantwortet, aber keinen gültigen Wert geliefert."
+    },
+    "unreachable": {
+      "message": "{host} ist nicht erreichbar: {error}"
+    },
+    "update_failed": {
+      "message": "Noch kein Wert gelesen: {error}"
     }
   },
   "entity": {

@@ -1,5 +1,53 @@
 # Changelog
 
+## 1.4.0b3
+
+Test version, not released. All Gold rules of the Home Assistant
+Integration Quality Scale are now met.
+
+Testversion, nicht veröffentlicht. Alle Gold-Regeln der Home Assistant
+Integration Quality Scale sind erfüllt.
+
+### New
+
+- **Change the connection without removing the integration:**
+  *Reconfigure* on the integration changes IP address, port and Modbus
+  unit ID. The connection is checked first, and the same Jupiter has to
+  answer (MAC address). Entities, history and options are kept.
+
+### Changed
+
+- **Error messages translated.** Messages of the actions and of the setup
+  come from the translation files, in English and German.
+- **Device unreachable at startup** is reported as "not reachable" with
+  the address; newer Home Assistant versions log it at info level instead
+  of as an error.
+- **Icons** of the error text sensor and both actions are in `icons.json`.
+- **README:** new sections *Use cases*, *Supported devices* and *Known
+  limitations*; how to change the connection.
+- **Quality scale:** self-assessment raised to Gold.
+
+### Neu
+
+- **Verbindung ändern, ohne die Integration zu entfernen:** *Neu
+  konfigurieren* an der Integration ändert IP-Adresse, Port und
+  Modbus-Adresse. Die Verbindung wird vorher geprüft, und es muss derselbe
+  Jupiter antworten (MAC-Adresse). Entitäten, Verlauf und Einstellungen
+  bleiben erhalten.
+
+### Geändert
+
+- **Fehlermeldungen übersetzt.** Meldungen der Dienste und der Einrichtung
+  kommen aus den Übersetzungsdateien, auf Deutsch und Englisch.
+- **Gerät beim Start nicht erreichbar** wird als „nicht erreichbar“ mit
+  Adresse gemeldet; neuere Home-Assistant-Versionen protokollieren das auf
+  Info-Stufe statt als Fehler.
+- **Symbole** des Fehlertext-Sensors und beider Dienste stehen in
+  `icons.json`.
+- **README:** neue Abschnitte *Wofür*, *Unterstützte Geräte* und *Bekannte
+  Einschränkungen*; wie man die Verbindung ändert.
+- **Quality Scale:** Selbsteinschätzung auf Gold angehoben.
+
 ## 1.4.0b2
 
 Test version, not released. Found while testing 1.4.0b1 with the Elfin

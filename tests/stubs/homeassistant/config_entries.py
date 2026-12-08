@@ -43,6 +43,10 @@ class _FlowHelpers:
         return ConfigFlowResult(type="abort", reason=reason)
 
 
+SOURCE_USER = "user"
+SOURCE_RECONFIGURE = "reconfigure"
+
+
 class ConfigFlow(_FlowHelpers):
     """Ersatz fuer ConfigFlow.
 
@@ -53,6 +57,9 @@ class ConfigFlow(_FlowHelpers):
 
     hass: Any = None
     unique_id: str | None = None
+    source: str = SOURCE_USER
+    # Bei einem Reconfigure-Flow der Eintrag, den der Flow bearbeitet.
+    reconfigure_entry: Any = None
 
     def __init_subclass__(cls, domain=None, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -71,6 +78,23 @@ class ConfigFlow(_FlowHelpers):
                 if updates:
                     entry.data = {**entry.data, **updates}
                 raise AbortFlow("already_configured")
+
+
+    def _get_reconfigure_entry(self):
+        assert self.source == SOURCE_RECONFIGURE
+        return self.reconfigure_entry
+
+    def _abort_if_unique_id_mismatch(self, *, reason="unique_id_mismatch", **kwargs):
+        if self.source == SOURCE_RECONFIGURE and (
+            self.reconfigure_entry.unique_id != self.unique_id
+        ):
+            raise AbortFlow(reason)
+
+    def async_update_reload_and_abort(self, entry, *, data_updates=None, **kwargs):
+        if data_updates:
+            entry.data = {**entry.data, **data_updates}
+        entry.reloaded = True
+        return ConfigFlowResult(type="abort", reason="reconfigure_successful")
 
 
 class OptionsFlow(_FlowHelpers):

@@ -148,3 +148,78 @@ def test_options_flow_rejects_too_fast_polling():
     schema = asyncio.run(flow.async_step_init())["data_schema"]
     with pytest.raises(vol.Invalid):
         schema({const.CONF_FAST_INTERVAL: 1})
+
+
+# --- Verbindung aendern (Quality Scale "reconfiguration-flow") -----------
+
+MAC = "24:21:5e:e5:67:4d"
+
+
+def _reconfigure(entry, others=()):
+    flow = _flow([entry, *others])
+    flow.source = "reconfigure"
+    flow.reconfigure_entry = entry
+    return flow
+
+
+async def test_reconfigure_form_shows_current_connection():
+    entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5", CONF_PORT: 8899, const.CONF_UNIT_ID: 3})
+    result = await _reconfigure(entry).async_step_reconfigure()
+    assert result["type"] == "form"
+    assert result["step_id"] == "reconfigure"
+    defaults = result["data_schema"]({})
+    assert defaults == {CONF_HOST: "10.0.0.5", CONF_PORT: 8899, const.CONF_UNIT_ID: 3}
+
+
+async def test_reconfigure_same_device_updates_and_reloads(sim_port):
+    entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5", CONF_PORT: 502, const.CONF_UNIT_ID: 1})
+    result = await _reconfigure(entry).async_step_reconfigure(_input(sim_port))
+    assert result == {"type": "abort", "reason": "reconfigure_successful"}
+    assert entry.data == _input(sim_port)
+    assert entry.reloaded is True
+
+
+async def test_reconfigure_other_device_is_rejected(sim_port):
+    entry = _Entry("aa:bb:cc:dd:ee:ff", data={CONF_HOST: "10.0.0.5"})
+    flow = _reconfigure(entry)
+    with pytest.raises(AbortFlow, match="wrong_device"):
+        await flow.async_step_reconfigure(_input(sim_port))
+    assert entry.data == {CONF_HOST: "10.0.0.5"}
+
+
+async def test_reconfigure_device_without_mac_cannot_replace_mac_entry(sim_port, monkeypatch):
+    for offset in range(6):
+        monkeypatch.delitem(simulator.REGISTERS, const.ADDR_MAC + offset)
+    entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5"})
+    with pytest.raises(AbortFlow, match="wrong_device"):
+        await _reconfigure(entry).async_step_reconfigure(_input(sim_port))
+
+
+async def test_reconfigure_no_response_keeps_form():
+    entry = _Entry(MAC, data={CONF_HOST: "10.0.0.5"})
+    result = await _reconfigure(entry).async_step_reconfigure(_input(_free_port()))
+    assert result["type"] == "form"
+    assert result["errors"] == {"base": "cannot_connect"}
+    # Die Eingabe bleibt im Formular stehen
+    assert result["data_schema"]({})[CONF_HOST] == "127.0.0.1"
+    assert entry.data == {CONF_HOST: "10.0.0.5"}
+
+
+async def test_reconfigure_legacy_entry_moves_to_new_host(sim_port, monkeypatch):
+    """Eintrag ohne MAC (an die IP gebunden): neue IP wird neue Kennung."""
+    for offset in range(6):
+        monkeypatch.delitem(simulator.REGISTERS, const.ADDR_MAC + offset)
+    entry = _Entry("10.0.0.5", data={CONF_HOST: "10.0.0.5"})
+    flow = _reconfigure(entry)
+    result = await flow.async_step_reconfigure(_input(sim_port))
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_HOST] == "127.0.0.1"
+
+
+async def test_reconfigure_legacy_entry_onto_other_entry_is_rejected(sim_port, monkeypatch):
+    for offset in range(6):
+        monkeypatch.delitem(simulator.REGISTERS, const.ADDR_MAC + offset)
+    entry = _Entry("10.0.0.5", data={CONF_HOST: "10.0.0.5"})
+    other = _Entry("127.0.0.1", data={CONF_HOST: "127.0.0.1"})
+    with pytest.raises(AbortFlow, match="already_configured"):
+        await _reconfigure(entry, [other]).async_step_reconfigure(_input(sim_port))

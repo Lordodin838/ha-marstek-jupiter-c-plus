@@ -69,7 +69,20 @@ CONFIG = {
                     "port": "Port",
                     "unit_id": "Modbus-Adresse des Geräts",
                 },
-            }
+            },
+            "reconfigure": {
+                "title": "Verbindung ändern",
+                "description": (
+                    "Neue Adresse des Umsetzers, etwa nach einem Router-Wechsel. "
+                    "Die Verbindung wird vor dem Speichern geprüft; Entitäten, "
+                    "Verlauf und Einstellungen bleiben erhalten."
+                ),
+                "data": {
+                    "host": "IP-Adresse",
+                    "port": "Port",
+                    "unit_id": "Modbus-Adresse des Geräts",
+                },
+            },
         },
         "error": {
             "cannot_connect": (
@@ -78,7 +91,15 @@ CONFIG = {
                 "Umsetzer hängt; er verträgt nur eine Verbindung."
             )
         },
-        "abort": {"already_configured": "Dieses Gerät ist bereits eingerichtet."},
+        "abort": {
+            "already_configured": "Dieses Gerät ist bereits eingerichtet.",
+            "reconfigure_successful": "Die Verbindung wurde geändert.",
+            "wrong_device": (
+                "Unter dieser Adresse antwortet ein anderer Jupiter. Für ein "
+                "zweites Gerät bitte die Integration ein weiteres Mal "
+                "hinzufügen."
+            ),
+        },
     },
     "en": {
         "step": {
@@ -94,7 +115,20 @@ CONFIG = {
                     "port": "Port",
                     "unit_id": "Modbus unit ID",
                 },
-            }
+            },
+            "reconfigure": {
+                "title": "Change connection",
+                "description": (
+                    "New address of the bridge, for example after changing the "
+                    "router. The connection is checked before saving; entities, "
+                    "history and options are kept."
+                ),
+                "data": {
+                    "host": "IP address",
+                    "port": "Port",
+                    "unit_id": "Modbus unit ID",
+                },
+            },
         },
         "error": {
             "cannot_connect": (
@@ -103,7 +137,14 @@ CONFIG = {
                 "accepts only one connection."
             )
         },
-        "abort": {"already_configured": "This device is already configured."},
+        "abort": {
+            "already_configured": "This device is already configured.",
+            "reconfigure_successful": "The connection was changed.",
+            "wrong_device": (
+                "A different Jupiter answers at this address. To add a second "
+                "device, add the integration once more."
+            ),
+        },
     },
 }
 
@@ -261,6 +302,58 @@ ISSUES = {
 }
 
 
+EXCEPTIONS = {
+    "de": {
+        "no_loaded_entry": {"message": "Keine geladene Jupiter-Integration gefunden."},
+        "unknown_entry": {
+            "message": "Keine Jupiter-Instanz mit entry_id '{entry_id}' gefunden."
+        },
+        "multiple_entries": {
+            "message": (
+                "Mehrere Jupiter-Instanzen vorhanden ({titles}). Bitte "
+                "'entry_id' im Aufruf angeben."
+            )
+        },
+        "read_failed": {
+            "message": "Register 0x{address} nicht gelesen: {error}"
+        },
+        "no_registers": {
+            "message": "Das Gerät hat geantwortet, aber keinen gültigen Wert geliefert."
+        },
+        "unreachable": {
+            "message": "{host} ist nicht erreichbar: {error}"
+        },
+        "update_failed": {
+            "message": "Noch kein Wert gelesen: {error}"
+        },
+    },
+    "en": {
+        "no_loaded_entry": {"message": "No loaded Jupiter integration found."},
+        "unknown_entry": {
+            "message": "No Jupiter instance with entry_id '{entry_id}' found."
+        },
+        "multiple_entries": {
+            "message": (
+                "More than one Jupiter instance is set up ({titles}). Please "
+                "add 'entry_id' to the call."
+            )
+        },
+        "read_failed": {
+            "message": "Register 0x{address} not read: {error}"
+        },
+        "no_registers": {
+            "message": "The device answered but returned no valid value."
+        },
+        "unreachable": {
+            "message": "{host} is not reachable: {error}"
+        },
+        "update_failed": {
+            "message": "No value read yet: {error}"
+        },
+    },
+}
+
+
 def build(lang: str) -> dict:
     index = 0 if lang == "de" else 1
     return {
@@ -268,6 +361,7 @@ def build(lang: str) -> dict:
         "options": OPTIONS[lang],
         "services": SERVICES[lang],
         "issues": ISSUES[lang],
+        "exceptions": EXCEPTIONS[lang],
         "entity": {
             "sensor": {
                 key: {"name": names[index]} for key, names in SENSOR_NAMES.items()

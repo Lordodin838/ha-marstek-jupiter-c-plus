@@ -6,7 +6,7 @@
 # assessment, not an official grade. The file uses the same format as
 # core integrations, so every rule can be checked one by one.
 #
-# Reached tier: Silver
+# Reached tier: Gold
 #
 # status: done   – rule is met
 #         todo   – rule is not met yet
@@ -97,11 +97,11 @@ rules:
     comment: No discovery, see above.
   docs-data-update: done
   docs-examples: done
-  docs-known-limitations: todo
-  docs-supported-devices: todo
+  docs-known-limitations: done
+  docs-supported-devices: done
   docs-supported-functions: done
   docs-troubleshooting: done
-  docs-use-cases: todo
+  docs-use-cases: done
   dynamic-devices:
     status: exempt
     comment: Each config entry is exactly one device.
@@ -110,14 +110,17 @@ rules:
   entity-disabled-by-default: done
   entity-translations: done
   exception-translations:
-    status: todo
-    comment: Messages of the actions and of the setup are not translated yet.
+    status: done
+    comment: |
+      All raised errors use translation_key; a test checks every key and
+      its placeholders against the translations.
   icon-translations:
-    status: todo
-    comment: The error text sensor sets its icon in code (_attr_icon).
+    status: done
+    comment: icons.json for the error text sensor and both actions.
   reconfiguration-flow:
-    status: todo
-    comment: Changing the IP address requires removing and re-adding.
+    status: done
+    comment: |
+      Host, port and unit ID; the same device has to answer (MAC address).
   repair-issues: done
   stale-devices:
     status: exempt

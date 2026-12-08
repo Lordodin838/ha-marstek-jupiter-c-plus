@@ -195,8 +195,10 @@ def test_two_instances_without_entry_id_raise():
     with pytest.raises(HomeAssistantError) as err:
         _client_for_entry(_FakeHass([one, two]))
     # Der Fehler muss weiterhelfen, nicht nur meckern.
-    assert "Jupiter Garage" in str(err.value)
-    assert "Jupiter Balkon" in str(err.value)
+    assert err.value.translation_key == "multiple_entries"
+    titles = err.value.translation_placeholders["titles"]
+    assert "Jupiter Garage" in titles
+    assert "Jupiter Balkon" in titles
 
 
 def test_unknown_entry_id_raises():

@@ -91,20 +91,23 @@ def _client_for_entry(hass: HomeAssistant, entry_id: str | None = None):
     ]
     if not entries:
         raise ServiceValidationError(
-            "Keine geladene Jupiter-Integration gefunden"
+            translation_domain=DOMAIN, translation_key="no_loaded_entry"
         )
     if entry_id is not None:
         matched = [e for e in entries if e.entry_id == entry_id]
         if not matched:
             raise ServiceValidationError(
-                f"Keine Jupiter-Instanz mit entry_id '{entry_id}' gefunden"
+                translation_domain=DOMAIN,
+                translation_key="unknown_entry",
+                translation_placeholders={"entry_id": entry_id},
             )
         return matched[0].runtime_data.coordinator.client
     if len(entries) > 1:
         titles = ", ".join(e.title for e in entries)
         raise ServiceValidationError(
-            f"Mehrere Jupiter-Instanzen vorhanden ({titles}). "
-            "Bitte 'entry_id' im Service-Aufruf angeben."
+            translation_domain=DOMAIN,
+            translation_key="multiple_entries",
+            translation_placeholders={"titles": titles},
         )
     return entries[0].runtime_data.coordinator.client
 
@@ -127,7 +130,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 "hint": "Exception 2 heisst: diese Adresse gibt es nicht.",
             }
         except ModbusError as err:
-            raise HomeAssistantError(str(err)) from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="read_failed",
+                translation_placeholders={
+                    "address": f"{address:04X}",
+                    "error": str(err),
+                },
+            ) from err
 
         return {
             "address": f"0x{address:04X}",

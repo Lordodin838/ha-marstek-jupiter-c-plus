@@ -659,7 +659,6 @@ class JupiterErrorTextSensor(JupiterEntity, SensorEntity):
     """
 
     _attr_translation_key = "error_text"
-    _attr_icon = "mdi:alert-circle-outline"
 
     def __init__(
         self,

@@ -1,7 +1,11 @@
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 
 
-class UpdateFailed(Exception):
+class UpdateFailed(HomeAssistantError):
+    pass
+
+
+class UpdateFailedUnreachable(UpdateFailed):
     pass
 
 

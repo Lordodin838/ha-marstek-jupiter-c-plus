@@ -9,13 +9,24 @@
           "port": "Port",
           "unit_id": "Modbus unit ID"
         }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "New address of the bridge, for example after changing the router. The connection is checked before saving; entities, history and options are kept.",
+        "data": {
+          "host": "IP address",
+          "port": "Port",
+          "unit_id": "Modbus unit ID"
+        }
       }
     },
     "error": {
       "cannot_connect": "No response. Check the IP address, port and bridge settings - and whether another program is still connected; the bridge accepts only one connection."
     },
     "abort": {
-      "already_configured": "This device is already configured."
+      "already_configured": "This device is already configured.",
+      "reconfigure_successful": "The connection was changed.",
+      "wrong_device": "A different Jupiter answers at this address. To add a second device, add the integration once more."
     }
   },
   "options": {
@@ -74,6 +85,29 @@
     "device_error": {
       "title": "Marstek Jupiter C+ reports error {code_hex}",
       "description": "The device reports error code **{code_hex}** (register value {code}): {text}.\n\nThis notice disappears by itself as soon as the device reports 0 again. Error table: user manual, section 5.1."
+    }
+  },
+  "exceptions": {
+    "no_loaded_entry": {
+      "message": "No loaded Jupiter integration found."
+    },
+    "unknown_entry": {
+      "message": "No Jupiter instance with entry_id '{entry_id}' found."
+    },
+    "multiple_entries": {
+      "message": "More than one Jupiter instance is set up ({titles}). Please add 'entry_id' to the call."
+    },
+    "read_failed": {
+      "message": "Register 0x{address} not read: {error}"
+    },
+    "no_registers": {
+      "message": "The device answered but returned no valid value."
+    },
+    "unreachable": {
+      "message": "{host} is not reachable: {error}"
+    },
+    "update_failed": {
+      "message": "No value read yet: {error}"
     }
   },
   "entity": {

@@ -1,0 +1,17 @@
+{
+  "entity": {
+    "sensor": {
+      "error_text": {
+        "default": "mdi:alert-circle-outline"
+      }
+    }
+  },
+  "services": {
+    "register_dump": {
+      "service": "mdi:database-export-outline"
+    },
+    "read_register": {
+      "service": "mdi:magnify"
+    }
+  }
+}

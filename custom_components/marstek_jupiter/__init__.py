@@ -133,7 +133,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: JupiterConfigEntry) -> b
 
     if not coordinator.data or not coordinator.data.registers:
         await client.close()
-        raise ConfigEntryNotReady("Keine Registerwerte gelesen")
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN, translation_key="no_registers"
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 

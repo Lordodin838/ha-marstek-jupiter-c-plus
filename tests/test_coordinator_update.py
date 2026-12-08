@@ -10,7 +10,10 @@ import logging
 
 import pytest
 
-from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
 from custom_components.marstek_jupiter import const
 from custom_components.marstek_jupiter.coordinator import JupiterCoordinator
@@ -159,9 +162,22 @@ def test_required_block_failing_from_start_raises(monkeypatch):
     client = FakeClient()
     client.fail = {b.start: ModbusError("weg") for b in const.BLOCKS}
     coordinator = _make(client)
-    with pytest.raises(UpdateFailed, match="weg") as err:
+    with pytest.raises(UpdateFailed) as err:
         _run(coordinator, 1000.0, monkeypatch)
     assert isinstance(err.value.__cause__, ModbusError)
+    assert err.value.translation_key == "update_failed"
+    assert err.value.translation_placeholders == {"error": "weg"}
+
+
+def test_unreachable_at_start_raises_unreachable(monkeypatch):
+    client = FakeClient()
+    client.host = "192.0.2.1"
+    client.fail = {b.start: ModbusConnectFailed("aus") for b in const.BLOCKS}
+    coordinator = _make(client)
+    with pytest.raises(UpdateFailedUnreachable) as err:
+        _run(coordinator, 1000.0, monkeypatch)
+    assert err.value.translation_key == "unreachable"
+    assert err.value.translation_placeholders == {"host": "192.0.2.1", "error": "aus"}
 
 
 def test_required_block_failing_later_does_not_raise(monkeypatch):

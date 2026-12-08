@@ -13,7 +13,7 @@
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/releases"><img src="https://img.shields.io/github/v/release/Lordodin838/ha-marstek-jupiter-c-plus?label=Version" alt="Version"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS"></a>
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lordodin838/ha-marstek-jupiter-c-plus/validate.yml?label=Tests" alt="Tests"></a>
-  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Silver-C0C0C0" alt="Quality Scale: Silver"></a>
+  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Gold-DAA520" alt="Quality Scale: Gold"></a>
 </p>
 
 <p align="center">
@@ -35,7 +35,41 @@
 - 🔁 **Migrate from YAML** – see the migration section below for how to
   preserve entity IDs and history
 
-Tested with firmware 142.37.213.110, device type Jupiter C 800 W.
+Tested with firmware 142.37.213.110, device type Jupiter C 800 W – see
+*Supported devices*.
+
+---
+
+## Use cases
+
+- **Energy dashboard:** PV yield, battery charged and discharged and state
+  of charge without helpers of your own.
+- **Use surplus power:** state of charge and grid power every 10 s, from the
+  same request – as a trigger for loads that should run when the battery
+  is full.
+- **Know when something is wrong:** error code as a notice under *Repairs*
+  and as an event for push notifications.
+- **Watch the battery:** highest and lowest cell voltage and their
+  difference – a growing difference shows an ageing cell long before the
+  capacity visibly drops.
+- **Follow firmware updates:** register dump before and after (action
+  `register_dump`) – Marstek does not publish changelogs.
+
+---
+
+## Supported devices
+
+| | Status |
+|---|---|
+| Jupiter C 800 W | tested, firmware 142.37.213.110 |
+| Jupiter C 600 W / 1000 W, Jupiter E 600 W / 800 W / 1000 W | recognised by device type, not tested |
+| Elfin EW11 / EE11 converter | via Modbus TCP, settings under *Installation* |
+| Venus series and other Marstek batteries | not supported, different register map |
+
+The register map comes from measurements on one device. Other models of
+the Jupiter range report their type in the same register and should have
+the same map – feedback is welcome as an
+[issue](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/issues).
 
 ---
 
@@ -257,6 +291,11 @@ actions:
 
 Changes take effect immediately; the integration reloads itself.
 
+**New IP address or port?** *Settings → Devices & services →
+Marstek Jupiter C+* → ⋮ → *Reconfigure*. The connection is checked before
+saving, and the same Jupiter has to answer (recognised by its MAC
+address). Entities, history and options are kept.
+
 > Rule of thumb: **few requests slowly beat many requests fast.** Do not
 > set the timeout below 5 s – otherwise a late response arrives and is
 > matched to the next request.
@@ -373,6 +412,24 @@ statistics there.
 
 The Elfin converter keeps its settings; nothing is written to the
 Jupiter itself.
+
+---
+
+## Known limitations
+
+- **Read-only.** The integration never writes to the device – charge
+  power, discharge limits or schedules cannot be set with it.
+- **One connection.** The Elfin accepts only one Modbus client. A second
+  program on the same converter mixes up the responses.
+- **What the device does not provide** is not available here either: no
+  measured battery power (it is calculated from PV and grid), no voltages
+  of the 16 individual cells, no depth of discharge.
+- **Alarms from the Marstek app** such as 1345 (cold protection) are not
+  available over Modbus, only error codes.
+- **Short errors** between two polls can go unnoticed; the error code is
+  read every 60 s.
+- **Register dump:** a single register in the middle of an otherwise empty
+  range (such as `0x002A`) is missed.
 
 ---
 
@@ -508,7 +565,7 @@ Assistant itself. Custom integrations, including those in the
 Marketplace, get no official grade.
 
 This integration follows the rules anyway. The current self-assessment
-is **Silver**: all Bronze and Silver rules are met. Every rule with its status
+is **Gold**: all Bronze, Silver and Gold rules are met. Every rule with its status
 (`done`, `todo`, `exempt`) and a short reason is in
 [`quality_scale.yaml`](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml).
 
