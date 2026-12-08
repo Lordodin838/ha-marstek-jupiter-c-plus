@@ -34,6 +34,7 @@ from .const import (
     DEFAULT_UNIT_ID,
     DEVICE_TYPES,
     DOMAIN,
+    ha_schema,
 )
 from .modbus import JupiterModbusClient, ModbusError, to_ascii
 
@@ -110,7 +111,7 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
 
         return self.async_show_form(
-            step_id="user", data_schema=STEP_USER, errors=errors
+            step_id="user", data_schema=ha_schema(STEP_USER), errors=errors
         )
 
     async def async_step_reconfigure(
@@ -166,7 +167,7 @@ class JupiterConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(
-            step_id="reconfigure", data_schema=schema, errors=errors
+            step_id="reconfigure", data_schema=ha_schema(schema), errors=errors
         )
 
     @staticmethod
@@ -214,4 +215,4 @@ class JupiterOptionsFlow(OptionsFlow):
                 ): vol.All(vol.Coerce(float), vol.Range(0, 2)),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=ha_schema(schema))

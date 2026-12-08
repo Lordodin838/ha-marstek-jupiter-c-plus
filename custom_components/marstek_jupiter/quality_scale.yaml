@@ -6,7 +6,7 @@
 # assessment, not an official grade. The file uses the same format as
 # core integrations, so every rule can be checked one by one.
 #
-# Reached tier: Gold
+# Reached tier: Platinum
 #
 # status: done   – rule is met
 #         todo   – rule is not met yet
@@ -133,4 +133,8 @@ rules:
   inject-websession:
     status: exempt
     comment: The integration does not use HTTP.
-  strict-typing: todo
+  strict-typing:
+    status: done
+    comment: |
+      mypy --strict against Home Assistant (version pinned in
+      requirements_typing.txt), checked in CI.

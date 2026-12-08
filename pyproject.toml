@@ -6,3 +6,9 @@ testpaths = ["tests"]
 
 [tool.pyflakes]
 exclude = ["tests/stubs"]
+
+
+# Quality Scale "strict-typing": python -m mypy (siehe requirements_typing.txt)
+[tool.mypy]
+strict = true
+files = ["custom_components/marstek_jupiter"]

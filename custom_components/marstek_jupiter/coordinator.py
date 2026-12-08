@@ -18,18 +18,20 @@ import time
 from dataclasses import dataclass, field
 
 from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import update_coordinator
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
 )
 
-try:
-    # Neuere Home-Assistant-Versionen: ein nicht erreichbares Geraet wird
-    # nur auf Info-Stufe protokolliert, nicht als Fehler.
-    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
-except ImportError:  # pragma: no cover - aeltere Versionen
-    UpdateFailedUnreachable = UpdateFailed
+# Neuere Home-Assistant-Versionen: ein nicht erreichbares Geraet wird nur
+# auf Info-Stufe protokolliert, nicht als Fehler. Aeltere kennen die Klasse
+# nicht - dann eben UpdateFailed.
+_UPDATE_FAILED_UNREACHABLE: type[UpdateFailed] = getattr(
+    update_coordinator, "UpdateFailedUnreachable", UpdateFailed
+)
 
 from datetime import timedelta
 
@@ -115,7 +117,7 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
         hass: HomeAssistant,
         client: JupiterModbusClient,
         *,
-        config_entry,
+        config_entry: ConfigEntry | None,
         fast_interval: int,
         slow_interval: int,
         status_interval: int,
@@ -266,7 +268,7 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
         Uebersetzung - dort bleibt es beim Text. Mindestversion ist 2024.11.
         """
         unreachable = isinstance(err, ModbusConnectFailed)
-        cls = UpdateFailedUnreachable if unreachable else UpdateFailed
+        cls = _UPDATE_FAILED_UNREACHABLE if unreachable else UpdateFailed
         if not issubclass(UpdateFailed, HomeAssistantError):  # pragma: no cover
             return cls(str(err))
         if unreachable:
@@ -366,3 +368,13 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
 
             data.registers[address] = raw
         return rejected
+
+
+@dataclass
+class JupiterRuntime:
+    """Was die Integration am Konfigurationseintrag ablegt."""
+
+    coordinator: JupiterCoordinator
+
+
+JupiterConfigEntry = ConfigEntry[JupiterRuntime]

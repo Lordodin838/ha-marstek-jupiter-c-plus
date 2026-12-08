@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -86,7 +88,7 @@ class JupiterEntity(CoordinatorEntity[JupiterCoordinator]):
         # Seit HA 2026.11 ist DeviceInfo eine Dataclass. Felder nachtraeglich
         # per info["..."] zu setzen laeuft nur noch ueber eine Uebergangs-
         # schicht, die wieder entfernt wird - daher alles im Konstruktor.
-        extra = {}
+        extra: dict[str, Any] = {}
         mac = _mac_from_registers(self.coordinator)
         if mac:
             extra["connections"] = {(CONNECTION_NETWORK_MAC, mac)}

@@ -13,7 +13,7 @@
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/releases"><img src="https://img.shields.io/github/v/release/Lordodin838/ha-marstek-jupiter-c-plus?label=Version" alt="Version"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS"></a>
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lordodin838/ha-marstek-jupiter-c-plus/validate.yml?label=Tests" alt="Tests"></a>
-  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Gold-DAA520" alt="Quality Scale: Gold"></a>
+  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Platinum-7FB8C8" alt="Quality Scale: Platinum"></a>
 </p>
 
 <p align="center">
@@ -553,6 +553,9 @@ responses. Among other things it checks that:
 - 20 concurrent requests stay separate
 - the energy counters are correct and do not bridge outages
 
+`python -m mypy` checks the code strictly against a real Home Assistant
+version (`pip install -r requirements_typing.txt`, Python 3.14).
+
 </details>
 
 <details>
@@ -565,7 +568,7 @@ Assistant itself. Custom integrations, including those in the
 Marketplace, get no official grade.
 
 This integration follows the rules anyway. The current self-assessment
-is **Gold**: all Bronze, Silver and Gold rules are met. Every rule with its status
+is **Platinum**: all rules of every tier are met. Every rule with its status
 (`done`, `todo`, `exempt`) and a short reason is in
 [`quality_scale.yaml`](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml).
 

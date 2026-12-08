@@ -13,7 +13,6 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     EntityCategory,
     UnitOfElectricCurrent,
@@ -59,6 +58,7 @@ from .coordinator import (
     ENERGY_CHARGE,
     ENERGY_DISCHARGE,
     ENERGY_PV,
+    JupiterConfigEntry,
     JupiterCoordinator,
     JupiterData,
 )
@@ -84,7 +84,9 @@ def _raw(address: int) -> Callable[[JupiterData], StateType]:
     return lambda data: data.registers.get(address)
 
 
-def _scaled(address: int, factor: float, digits: int):
+def _scaled(
+    address: int, factor: float, digits: int
+) -> Callable[[JupiterData], StateType]:
     def _value(data: JupiterData) -> StateType:
         raw = data.registers.get(address)
         return None if raw is None else round(raw * factor, digits)
@@ -92,7 +94,9 @@ def _scaled(address: int, factor: float, digits: int):
     return _value
 
 
-def _scaled_signed(address: int, factor: float, digits: int):
+def _scaled_signed(
+    address: int, factor: float, digits: int
+) -> Callable[[JupiterData], StateType]:
     def _value(data: JupiterData) -> StateType:
         raw = data.registers.get(address)
         return None if raw is None else round(to_int16(raw) * factor, digits)
@@ -100,7 +104,7 @@ def _scaled_signed(address: int, factor: float, digits: int):
     return _value
 
 
-def _signed(address: int):
+def _signed(address: int) -> Callable[[JupiterData], StateType]:
     def _value(data: JupiterData) -> StateType:
         raw = data.registers.get(address)
         return None if raw is None else to_int16(raw)
@@ -108,7 +112,7 @@ def _signed(address: int):
     return _value
 
 
-def _energy(address: int):
+def _energy(address: int) -> Callable[[JupiterData], StateType]:
     """uint32 ueber zwei Register, hohes Wort zuerst, Faktor 0,01 kWh."""
 
     def _value(data: JupiterData) -> StateType:
@@ -121,7 +125,7 @@ def _energy(address: int):
     return _value
 
 
-def _ascii(address: int, count: int = 6):
+def _ascii(address: int, count: int = 6) -> Callable[[JupiterData], StateType]:
     def _value(data: JupiterData) -> StateType:
         values = [data.registers.get(address + i) for i in range(count)]
         if any(v is None for v in values):
@@ -549,7 +553,7 @@ def blocks_for(addresses: tuple[int, ...]) -> tuple[str, ...]:
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: JupiterConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Sensoren einrichten."""
@@ -629,7 +633,7 @@ class JupiterEnergySensor(JupiterEntity, RestoreSensor):
         last = await self.async_get_last_sensor_data()
         if last is not None and last.native_value is not None:
             try:
-                self._base = float(last.native_value)
+                self._base = float(str(last.native_value))
             except (TypeError, ValueError):
                 self._base = 0.0
         data = self.coordinator.data
@@ -663,7 +667,7 @@ class JupiterErrorTextSensor(JupiterEntity, SensorEntity):
     def __init__(
         self,
         coordinator: JupiterCoordinator,
-        entry: ConfigEntry,
+        entry: JupiterConfigEntry,
     ) -> None:
         super().__init__(
             coordinator, entry.entry_id, "error_text", blocks_for((ADDR_ERROR_CODE,))

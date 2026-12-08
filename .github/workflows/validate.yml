@@ -67,3 +67,27 @@ jobs:
       - name: Run pytest
         run: |
           python -m pytest tests/ -v
+
+  # Strenge Typpruefung gegen eine echte Home-Assistant-Version
+  # (Quality Scale "strict-typing"). Die Version steht in
+  # requirements_typing.txt.
+  typing:
+    name: mypy --strict
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install Home Assistant and mypy
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements_typing.txt
+
+      - name: Run mypy
+        run: |
+          python -m mypy

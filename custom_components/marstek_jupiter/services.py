@@ -27,9 +27,12 @@ from .const import (
     EVENT_REGISTER_DUMP,
     SERVICE_READ_REGISTER,
     SERVICE_REGISTER_DUMP,
+    ha_schema,
 )
+from .coordinator import JupiterConfigEntry
 from .modbus import (
     MAX_REGISTERS,
+    JupiterModbusClient,
     ModbusError,
     ModbusExceptionResponse,
     to_ascii,
@@ -75,7 +78,9 @@ SCHEMA_READ = vol.Schema(
 )
 
 
-def _client_for_entry(hass: HomeAssistant, entry_id: str | None = None):
+def _client_for_entry(
+    hass: HomeAssistant, entry_id: str | None = None
+) -> JupiterModbusClient:
     """Gibt den Modbus-Client der angeforderten (oder einzigen) Instanz zurueck.
 
     Bei mehreren konfigurierten Jupiter-Instanzen muss ``entry_id`` angegeben
@@ -84,7 +89,7 @@ def _client_for_entry(hass: HomeAssistant, entry_id: str | None = None):
     # Die Dienste stehen seit async_setup bereit, auch ohne geladenen
     # Eintrag. Nach dem Entladen bleibt runtime_data gesetzt, der Client ist
     # dann aber geschlossen - deshalb zaehlt nur der Zustand LOADED.
-    entries = [
+    entries: list[JupiterConfigEntry] = [
         entry
         for entry in hass.config_entries.async_entries(DOMAIN)
         if entry.state is ConfigEntryState.LOADED
@@ -166,14 +171,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
         DOMAIN,
         SERVICE_READ_REGISTER,
         _handle_read,
-        schema=SCHEMA_READ,
+        schema=ha_schema(SCHEMA_READ),
         supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(
         DOMAIN,
         SERVICE_REGISTER_DUMP,
         _handle_dump,
-        schema=SCHEMA_DUMP,
+        schema=ha_schema(SCHEMA_DUMP),
         supports_response=SupportsResponse.OPTIONAL,
     )
 
@@ -198,14 +203,14 @@ def _decode(registers: list[int], data_type: str) -> Any:
     return registers
 
 
-async def _probe(client, address: int, count: int) -> list[int] | None:
+async def _probe(client: JupiterModbusClient, address: int, count: int) -> list[int] | None:
     try:
         return await client.read_holding(address, count)
     except ModbusError:
         return None
 
 
-async def _discover(client, start: int, end: int) -> list[int]:
+async def _discover(client: JupiterModbusClient, start: int, end: int) -> list[int]:
     """Sucht die tatsaechlichen Grenzen gueltiger Bereiche.
 
     Eine Anfrage, die auch nur teilweise ins Leere reicht, scheitert
@@ -248,7 +253,7 @@ async def _discover(client, start: int, end: int) -> list[int]:
     return sorted(set(valid))
 
 
-async def _coarse_sweep(client) -> list[int]:
+async def _coarse_sweep(client: JupiterModbusClient) -> list[int]:
     """Grobsuche ueber den 16-Bit-Adressraum.
 
     Zwei Stichproben je 256er-Seite. EHRLICHE GRENZE: findet Bloecke,
@@ -296,7 +301,7 @@ def _majority(values: list[int | None]) -> tuple[int | None, bool]:
     return best, hits >= 2
 
 
-async def _scan(client, sweep: bool) -> dict[str, Any]:
+async def _scan(client: JupiterModbusClient, sweep: bool) -> dict[str, Any]:
     ranges = list(SCAN_RANGES)
     sweep_hits: list[int] = []
     if sweep:

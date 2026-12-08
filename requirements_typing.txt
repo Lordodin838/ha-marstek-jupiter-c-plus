@@ -1,0 +1,5 @@
+# Fuer die strenge Typpruefung (Quality Scale "strict-typing").
+# Gegen diese Home-Assistant-Version wird geprueft; bei einem neuen
+# Home-Assistant-Release hier anheben.
+homeassistant==2026.12.1
+mypy==2.4.1

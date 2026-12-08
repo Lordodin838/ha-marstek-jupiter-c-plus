@@ -9,12 +9,11 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import ADDR_STATUS_INVERTER, ADDR_STATUS_PV, block_for_address
-from .coordinator import JupiterCoordinator
+from .coordinator import JupiterConfigEntry, JupiterCoordinator
 from .entity import JupiterEntity
 
 # Alle Werte kommen aus dem Coordinator, keine Entitaet fragt selbst beim
@@ -48,7 +47,7 @@ BINARY_SENSORS: tuple[JupiterBinaryDescription, ...] = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: JupiterConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: JupiterCoordinator = entry.runtime_data.coordinator

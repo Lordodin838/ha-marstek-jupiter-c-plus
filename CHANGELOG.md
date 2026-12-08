@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.0.0b1
+
+Test version, not released. The integration now meets every rule of the
+Home Assistant Integration Quality Scale (self-assessment: Platinum).
+The major version marks that milestone – **nothing breaks**: entity IDs,
+history, options and automations stay as they are.
+
+Testversion, nicht veröffentlicht. Die Integration erfüllt jetzt jede
+Regel der Home Assistant Integration Quality Scale (Selbsteinschätzung:
+Platin). Die neue Hauptversion markiert diesen Schritt – **es bricht
+nichts**: Entity-IDs, Verlauf, Einstellungen und Automationen bleiben,
+wie sie sind.
+
+### Changed
+
+- **Strict typing:** the code passes `mypy --strict` against Home
+  Assistant 2026.12. A new CI job checks it on every change. The config
+  entry carries its runtime data typed (`JupiterConfigEntry`).
+- **Quality scale:** self-assessment raised to Platinum.
+
+### Geändert
+
+- **Strenge Typprüfung:** der Code besteht `mypy --strict` gegen Home
+  Assistant 2026.12. Ein neuer CI-Job prüft das bei jeder Änderung. Der
+  Konfigurationseintrag trägt seine Laufzeitdaten typisiert
+  (`JupiterConfigEntry`).
+- **Quality Scale:** Selbsteinschätzung auf Platin angehoben.
+
 ## 1.4.0b3
 
 Test version, not released. All Gold rules of the Home Assistant

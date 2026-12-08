@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
@@ -32,7 +32,7 @@ from .const import (
     DEFAULT_UNIT_ID,
     DOMAIN,
 )
-from .coordinator import JupiterCoordinator
+from .coordinator import JupiterConfigEntry, JupiterCoordinator, JupiterRuntime
 from .errors import ErrorWatcher, issue_id
 from .modbus import JupiterModbusClient
 from .services import async_setup_services
@@ -46,15 +46,7 @@ PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
-@dataclass
-class JupiterRuntime:
-    coordinator: JupiterCoordinator
-
-
-JupiterConfigEntry = ConfigEntry
-
-
-def _option(entry: ConfigEntry, key: str, default):
+def _option(entry: ConfigEntry, key: str, default: Any) -> Any:
     return entry.options.get(key, entry.data.get(key, default))
 
 

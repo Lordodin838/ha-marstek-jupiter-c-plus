@@ -13,7 +13,7 @@
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/releases"><img src="https://img.shields.io/github/v/release/Lordodin838/ha-marstek-jupiter-c-plus?label=Version" alt="Version"></a>
   <a href="https://hacs.xyz"><img src="https://img.shields.io/badge/HACS-Default-41BDF5" alt="HACS"></a>
   <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lordodin838/ha-marstek-jupiter-c-plus/validate.yml?label=Tests" alt="Tests"></a>
-  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Gold-DAA520" alt="Quality Scale: Gold"></a>
+  <a href="https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml"><img src="https://img.shields.io/badge/Quality_Scale-Platinum-7FB8C8" alt="Quality Scale: Platinum"></a>
 </p>
 
 <p align="center">
@@ -564,6 +564,10 @@ und verspätete Antworten. Geprüft werden unter anderem:
 - 20 gleichzeitige Anfragen bleiben getrennt
 - die Energiezähler rechnen richtig und überbrücken keine Ausfälle
 
+`python -m mypy` prüft den Code streng gegen eine echte
+Home-Assistant-Version (`pip install -r requirements_typing.txt`,
+Python 3.14).
+
 </details>
 
 <details>
@@ -576,7 +580,7 @@ Assistant eingebaut sind. Eigene Integrationen, auch die im Marktplatz,
 bekommen keine offizielle Stufe.
 
 Diese Integration richtet sich trotzdem nach den Regeln. Die aktuelle
-Selbsteinschätzung ist **Gold**: alle Bronze-, Silber- und Gold-Regeln sind erfüllt. Jede
+Selbsteinschätzung ist **Platin**: alle Regeln aller Stufen sind erfüllt. Jede
 Regel mit Stand (`done` = erfüllt, `todo` = offen, `exempt` = entfällt)
 und kurzer Begründung steht in [`quality_scale.yaml`](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/blob/main/custom_components/marstek_jupiter/quality_scale.yaml).
 

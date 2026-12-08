@@ -7,7 +7,9 @@ der verbreiteten Community-Karte abweicht, steht der Grund dabei.
 
 from __future__ import annotations
 
-from typing import Final
+from typing import Any, Final
+
+import voluptuous as vol
 
 DOMAIN: Final = "marstek_jupiter"
 MANUFACTURER: Final = "Marstek"
@@ -256,3 +258,15 @@ def error_text(code: int) -> str:
 SERVICE_REGISTER_DUMP: Final = "register_dump"
 SERVICE_READ_REGISTER: Final = "read_register"
 EVENT_REGISTER_DUMP: Final = f"{DOMAIN}_register_dump"
+
+
+def ha_schema(schema: vol.Schema) -> Any:
+    """Ein voluptuous-Schema fuer Formulare und Dienste.
+
+    Home Assistant 2026.x tippt diese Stellen auf sein neues
+    Validierungspaket; zur Laufzeit nimmt es voluptuous unveraendert an,
+    und aeltere Versionen kennen nur voluptuous. Die Integration bleibt
+    deshalb bei voluptuous - diese Funktion macht das fuer die strenge
+    Typpruefung ausdruecklich, statt es an jeder Stelle zu unterdruecken.
+    """
+    return schema
