@@ -10,8 +10,10 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_FAST_INTERVAL,
@@ -38,6 +40,10 @@ from .services import async_setup_services
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+
+# Nur ueber die Oberflaeche einrichtbar; ein Eintrag in configuration.yaml
+# wird mit einem Hinweis abgelehnt.
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 @dataclass
@@ -79,6 +85,18 @@ def _check_directory_name() -> None:
             "starten. Ueber HACS installiert passiert das nicht.",
             directory, DOMAIN, DOMAIN,
         )
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Dienste einmal beim Start registrieren.
+
+    Quality Scale "action-setup": Dienste gehoeren nach async_setup, nicht
+    nach async_setup_entry. So gibt es sie auch, wenn gerade kein Eintrag
+    geladen ist - ein Aufruf meldet dann einen verstaendlichen Fehler,
+    statt dass Automationen beim Start "Aktion nicht gefunden" werfen.
+    """
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: JupiterConfigEntry) -> bool:
@@ -124,7 +142,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: JupiterConfigEntry) -> b
     entry.async_on_unload(coordinator.async_add_listener(watcher.async_check))
     watcher.async_check()
     entry.async_on_unload(entry.add_update_listener(_async_reload))
-    async_setup_services(hass)
     return True
 
 

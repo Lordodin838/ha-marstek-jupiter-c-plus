@@ -337,6 +337,25 @@ statistics there.
 
 ---
 
+## Removing the integration
+
+1. *Settings → Devices & services → Marstek Jupiter C+* → ⋮ →
+   *Delete*. This removes the device, all its entities and an open
+   error notice under *Repairs*. Recorded history and long-term
+   statistics stay in the database until the recorder purges them.
+2. If installed through HACS / the Marketplace: open it there → ⋮ →
+   *Remove*, then restart Home Assistant. For a manual installation,
+   delete the folder `config/custom_components/marstek_jupiter` and
+   restart.
+3. Optional: register dumps from the `register_dump` action stay in
+   `config/marstek_jupiter/` – delete that folder if you no longer need
+   them.
+
+The Elfin converter keeps its settings; nothing is written to the
+Jupiter itself.
+
+---
+
 ## Troubleshooting
 
 <details>

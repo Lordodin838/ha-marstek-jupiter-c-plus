@@ -1,1 +1,2 @@
 StateType = object
+ConfigType = dict

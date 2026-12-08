@@ -158,6 +158,8 @@ class _FakeEntry:
         self.title = title
         coordinator = type("C", (), {"client": _FakeClient(title)})()
         self.runtime_data = type("RT", (), {"coordinator": coordinator})()
+        from homeassistant.config_entries import ConfigEntryState
+        self.state = ConfigEntryState.LOADED
 
 
 class _FakeHass:
@@ -224,3 +226,41 @@ def test_write_report_label_cannot_escape_directory(tmp_path):
     path = _write_report(str(tmp_path), result, "vor/../update", False)
     assert os.path.dirname(path) == str(tmp_path)
     assert os.path.basename(path).startswith("regdump_vor_update_")
+
+
+def test_unloaded_entry_is_not_used():
+    """Dienste existieren seit async_setup auch ohne geladenen Eintrag.
+
+    Ein entladener Eintrag behaelt runtime_data, sein Client ist aber
+    geschlossen - der Aufruf muss verstaendlich abbrechen.
+    """
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.exceptions import ServiceValidationError
+
+    from custom_components.marstek_jupiter.services import _client_for_entry
+
+    entry = _FakeEntry("aaa", "Jupiter Garage")
+    entry.state = ConfigEntryState.NOT_LOADED
+    with pytest.raises(ServiceValidationError):
+        _client_for_entry(_FakeHass([entry]))
+
+
+def test_config_is_ui_only_and_services_register_in_async_setup():
+    import asyncio
+
+    import custom_components.marstek_jupiter as integration
+
+    assert integration.CONFIG_SCHEMA is not None
+    registered = []
+    hass = type("H", (), {})()
+    hass.services = type(
+        "S", (),
+        {
+            "has_service": staticmethod(lambda d, s: False),
+            "async_register": staticmethod(
+                lambda domain, service, *a, **kw: registered.append(service)
+            ),
+        },
+    )()
+    assert asyncio.run(integration.async_setup(hass, {})) is True
+    assert set(registered) == {"register_dump", "read_register"}

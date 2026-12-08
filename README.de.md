@@ -340,6 +340,26 @@ die Einheit der alten Statistik anpassen.
 
 ---
 
+## Integration entfernen
+
+1. *Einstellungen → Geräte & Dienste → Marstek Jupiter C+* → ⋮ →
+   *Löschen*. Damit verschwinden das Gerät, alle Entitäten und eine
+   offene Fehlermeldung unter *Reparaturen*. Aufgezeichneter Verlauf und
+   Langzeitstatistiken bleiben in der Datenbank, bis der Recorder sie
+   aufräumt.
+2. Bei Installation über HACS / den Marketplace: dort öffnen → ⋮ →
+   *Entfernen*, danach Home Assistant neu starten. Bei manueller
+   Installation den Ordner `config/custom_components/marstek_jupiter`
+   löschen und neu starten.
+3. Optional: Registerabzüge des Dienstes `register_dump` liegen in
+   `config/marstek_jupiter/` – den Ordner löschen, wenn sie nicht mehr
+   gebraucht werden.
+
+Der Elfin-Umsetzer behält seine Einstellungen; auf den Jupiter selbst
+schreibt die Integration nie.
+
+---
+
 ## Fehlersuche
 
 <details>

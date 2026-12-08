@@ -16,8 +16,9 @@ from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.util import slugify
 
@@ -79,23 +80,28 @@ def _client_for_entry(hass: HomeAssistant, entry_id: str | None = None):
     Bei mehreren konfigurierten Jupiter-Instanzen muss ``entry_id`` angegeben
     werden. Ist nur eine vorhanden, wird sie ohne Angabe verwendet.
     """
+    # Die Dienste stehen seit async_setup bereit, auch ohne geladenen
+    # Eintrag. Nach dem Entladen bleibt runtime_data gesetzt, der Client ist
+    # dann aber geschlossen - deshalb zaehlt nur der Zustand LOADED.
     entries = [
         entry
         for entry in hass.config_entries.async_entries(DOMAIN)
-        if getattr(entry, "runtime_data", None) is not None
+        if entry.state is ConfigEntryState.LOADED
     ]
     if not entries:
-        raise HomeAssistantError("Keine eingerichtete Jupiter-Integration gefunden")
+        raise ServiceValidationError(
+            "Keine geladene Jupiter-Integration gefunden"
+        )
     if entry_id is not None:
         matched = [e for e in entries if e.entry_id == entry_id]
         if not matched:
-            raise HomeAssistantError(
+            raise ServiceValidationError(
                 f"Keine Jupiter-Instanz mit entry_id '{entry_id}' gefunden"
             )
         return matched[0].runtime_data.coordinator.client
     if len(entries) > 1:
         titles = ", ".join(e.title for e in entries)
-        raise HomeAssistantError(
+        raise ServiceValidationError(
             f"Mehrere Jupiter-Instanzen vorhanden ({titles}). "
             "Bitte 'entry_id' im Service-Aufruf angeben."
         )

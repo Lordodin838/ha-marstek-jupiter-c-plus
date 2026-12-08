@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.2.8
+
+First step towards the Home Assistant Integration Quality Scale: the Bronze
+rules are now met.
+
+### Changed
+
+- **Actions are registered at startup** (`async_setup`) instead of when the
+  config entry loads. `marstek_jupiter.register_dump` and `read_register` exist
+  even while no entry is loaded, so automations don't fail with "action not
+  found" during startup; a call then reports a clear error instead.
+- **Actions only use loaded entries.** After unloading, an entry kept its
+  closed connection; calls now refuse it. Wrong or missing `entry_id` raises a
+  validation error instead of a generic one.
+- **Setup only through the UI**: a `marstek_jupiter:` entry in
+  `configuration.yaml` is rejected with a notice.
+- **README:** new section on removing the integration.
+- **Tests:** the setup dialog and the options are now fully covered (100 %),
+  including the connection test against the simulator.
+
+### Geändert
+
+- **Dienste werden beim Start registriert** (`async_setup`) statt beim Laden
+  des Eintrags. `marstek_jupiter.register_dump` und `read_register` gibt es
+  damit auch, solange kein Eintrag geladen ist – Automationen scheitern beim
+  Start nicht mehr an „Aktion nicht gefunden“, ein Aufruf meldet dann einen
+  verständlichen Fehler.
+- **Dienste nutzen nur geladene Einträge.** Nach dem Entladen behielt ein
+  Eintrag seine geschlossene Verbindung; Aufrufe lehnen ihn jetzt ab. Eine
+  falsche oder fehlende `entry_id` löst einen Eingabefehler statt eines
+  allgemeinen Fehlers aus.
+- **Einrichtung nur über die Oberfläche**: ein Eintrag `marstek_jupiter:` in
+  der `configuration.yaml` wird mit Hinweis abgelehnt.
+- **README:** neuer Abschnitt zum Entfernen der Integration.
+- **Tests:** Einrichtungsdialog und Optionen sind jetzt vollständig abgedeckt
+  (100 %), inklusive Verbindungstest gegen den Simulator.
+
+---
+
 ## 1.2.7
 
 ### Fixed
