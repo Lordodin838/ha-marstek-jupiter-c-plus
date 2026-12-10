@@ -525,6 +525,11 @@ Rohwerte außerhalb physikalisch möglicher Grenzen werden verworfen, der
 letzte gute Wert bleibt stehen. Die Grenzen stehen in `const.py` unter
 `VALID_RANGES`.
 
+Gelegentlich schickt das Gerät eine Antwort nur aus Nullen. Enthält der
+Block einen Wert, der nie 0 sein kann (Batterie- oder Zellspannung), wird
+die ganze Antwort verworfen – sonst kämen Ladezustand 0 % und
+Temperatur 0 °C durch.
+
 Die Netzleistung wird als **int16** gelesen. Die verbreitete
 Community-Karte führt `0x000D` als unsigned – ein Netzbezug erschiene
 dann als rund 65 000 W.

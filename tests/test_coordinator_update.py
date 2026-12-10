@@ -26,19 +26,31 @@ from custom_components.marstek_jupiter.modbus import (
 LOGGER = "custom_components.marstek_jupiter.coordinator"
 
 
+# Werte, die nie 0 sind; alles andere liefert der Fake als 0.
+PLAUSIBLE = {
+    const.ADDR_BATTERY_VOLTAGE: 520,
+    const.ADDR_CELL_VOLTAGE_MAX: 3300,
+    const.ADDR_CELL_VOLTAGE_MIN: 3290,
+}
+
+
 class FakeClient:
-    """Antwortet je Block mit Nullen, ausser ein Fehler ist hinterlegt."""
+    """Antwortet mit plausiblen Werten, ausser ein Fehler ist hinterlegt."""
 
     def __init__(self):
         self.calls: list[int] = []
         # Startadresse -> Exception, die beim Lesen geworfen wird
         self.fail: dict[int, Exception] = {}
+        # Startadressen, fuer die das Geraet nur Nullen schickt
+        self.zeros: set[int] = set()
 
     async def read_holding(self, start, count):
         self.calls.append(start)
         if start in self.fail:
             raise self.fail[start]
-        return [0] * count
+        if start in self.zeros:
+            return [0] * count
+        return [PLAUSIBLE.get(start + i, 0) for i in range(count)]
 
 
 def _make(client=None):
@@ -239,3 +251,69 @@ def test_unreachable_device_is_tried_once_per_round(monkeypatch, caplog):
     _run(coordinator, now + 10, monkeypatch)
     assert all(data.healthy(key) for key in fast)
     assert len(_records(caplog, logging.INFO)) == len(fast)
+
+
+
+FAST_B = const.BLOCKS_BY_KEY["fast_b"]
+
+
+def test_zero_frame_is_discarded_and_keeps_last_values(monkeypatch, caplog):
+    """09.12.2026: eine Antwort nur aus Nullen setzte Ladezustand und
+    Temperatur fuer eine Runde auf 0."""
+    caplog.set_level(logging.DEBUG, logger=LOGGER)
+
+    class Client(FakeClient):
+        async def read_holding(self, start, count):
+            values = await super().read_holding(start, count)
+            if start == FAST_B.start and start not in self.zeros:
+                values[const.ADDR_BATTERY_SOC - start] = 61
+                values[const.ADDR_TEMPERATURE - start] = 50
+            return values
+
+    client = Client()
+    coordinator = _make(client)
+    data = _run(coordinator, 1000.0, monkeypatch)
+    assert data.registers[const.ADDR_BATTERY_SOC] == 61
+
+    client.zeros.add(FAST_B.start)
+    data = _run(coordinator, 1010.0, monkeypatch)
+    assert data.registers[const.ADDR_BATTERY_SOC] == 61
+    assert data.registers[const.ADDR_TEMPERATURE] == 50
+    assert data.blocks["fast_b"].failures == 1
+    assert data.healthy("fast_b")
+    assert not _records(caplog, logging.WARNING)
+
+    client.zeros.clear()
+    data = _run(coordinator, 1020.0, monkeypatch)
+    assert data.blocks["fast_b"].failures == 0
+
+
+def test_lasting_zero_frames_make_block_unavailable(monkeypatch, caplog):
+    caplog.set_level(logging.DEBUG, logger=LOGGER)
+    client = FakeClient()
+    coordinator = _make(client)
+    _run(coordinator, 1000.0, monkeypatch)
+    client.zeros.add(FAST_B.start)
+    now = 1000.0
+    for _ in range(const.FAILURES_BEFORE_UNAVAILABLE):
+        now += 10
+        data = _run(coordinator, now, monkeypatch)
+    assert not data.healthy("fast_b")
+    [warning] = _records(caplog, logging.WARNING)
+    assert "Nullen" in warning.getMessage()
+
+
+def test_zeros_are_valid_where_every_value_may_be_zero(monkeypatch):
+    """Nachts liefert der PV-Block zu Recht nur Nullen."""
+    client = FakeClient()
+    client.zeros.add(FAST_A.start)
+    coordinator = _make(client)
+    data = _run(coordinator, 1000.0, monkeypatch)
+    assert data.healthy("fast_a")
+    assert data.registers[const.ADDR_PV_POWER[0]] == 0
+
+
+def test_zero_check_covers_the_blocks_with_voltages():
+    from custom_components.marstek_jupiter.coordinator import _ZERO_IMPOSSIBLE
+
+    assert _ZERO_IMPOSSIBLE == {"fast_b", "slow_b", "slow_c"}

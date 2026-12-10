@@ -518,6 +518,11 @@ Raw values outside physically possible limits are discarded and the
 last good value is kept. The limits are in `const.py` under
 `VALID_RANGES`.
 
+Now and then the device sends a response made of zeros only. If the block
+contains a value that can never be 0 (battery or cell voltage), the whole
+response is discarded – otherwise a state of charge of 0 % and a
+temperature of 0 °C would get through.
+
 Grid power is read as **int16**. The widely used community map lists
 `0x000D` as unsigned – grid import would then show up as about
 65,000 W.

@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.0.0b4
+
+Test version, not released. Found in the interim check of 2.0.0b3.
+
+Testversion, nicht veröffentlicht. Gefunden bei der Zwischenprüfung von
+2.0.0b3.
+
+### Fixed
+
+- **State of charge and temperature briefly at 0.** On 09.12.2026 the
+  device answered one poll of `0x0009`–`0x0010` with zeros only. The
+  plausibility filter discarded the battery voltage (0 V is impossible),
+  but 0 % and 0.0 °C are valid values and got through for one round. A
+  response made of zeros only is now discarded as a whole if its block
+  contains a value that can never be 0 (battery or cell voltage); the last
+  good values stay. It counts as a failed read, so a device that keeps
+  sending zeros makes the block unavailable after three rounds. The PV
+  block, where zeros are normal at night, is not affected.
+
+### Behoben
+
+- **Ladezustand und Temperatur kurz auf 0.** Am 09.12.2026 beantwortete
+  das Gerät eine Abfrage von `0x0009`–`0x0010` nur mit Nullen. Der
+  Plausibilitätsfilter verwarf die Batteriespannung (0 V ist unmöglich),
+  0 % und 0,0 °C sind aber gültige Werte und kamen für eine Runde durch.
+  Eine Antwort nur aus Nullen wird jetzt ganz verworfen, wenn ihr Block
+  einen Wert enthält, der nie 0 sein kann (Batterie- oder Zellspannung);
+  die letzten guten Werte bleiben. Sie zählt als gescheiterte Lesung –
+  schickt das Gerät dauerhaft Nullen, wird der Block nach drei Runden
+  nicht verfügbar. Der PV-Block, in dem nachts Nullen normal sind, ist
+  nicht betroffen.
+
 ## 2.0.0b3
 
 Test version, not released. Found while testing 2.0.0b2 on the real

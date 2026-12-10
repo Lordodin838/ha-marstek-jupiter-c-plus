@@ -55,6 +55,7 @@ from .modbus import (
     ModbusConnectFailed,
     ModbusError,
     ModbusExceptionResponse,
+    ModbusResponseError,
     to_int16,
 )
 
@@ -69,6 +70,22 @@ ENERGY_KEYS = (ENERGY_PV, ENERGY_CHARGE, ENERGY_DISCHARGE)
 # die PV-Leistungen verteilen sich auf beide, die Netzleistung liegt im
 # zweiten.
 _ENERGY_BLOCKS = ("fast_a", "fast_b")
+
+# Bloecke mit mindestens einem Register, das nie 0 sein kann (Batterie-
+# und Zellspannung). Liefert das Geraet fuer so einen Block nur Nullen,
+# ist die ganze Antwort unbrauchbar - nicht nur der eine Wert, den der
+# Plausibilitaetsfilter ohnehin verwirft. Beobachtet am 09.12.2026: eine
+# Antwort aus Nullen fuer 0x0009-0x0010; die Batteriespannung wurde
+# verworfen, Ladezustand 0 % und Temperatur 0,0 Grad kamen durch.
+_ZERO_IMPOSSIBLE: frozenset[str] = frozenset(
+    block.key
+    for block in BLOCKS
+    if any(
+        not low <= 0 <= high
+        for address, (low, high) in VALID_RANGES.items()
+        if block.start <= address <= block.end
+    )
+)
 
 
 @dataclass
@@ -182,6 +199,11 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
                 if unreachable is not None:
                     raise unreachable
                 values = await self.client.read_holding(block.start, block.count)
+                if block.key in _ZERO_IMPOSSIBLE and not any(values):
+                    # Zaehlt wie eine gescheiterte Lesung: die letzten guten
+                    # Werte bleiben, und kommt so etwas dauerhaft, wird der
+                    # Block nach drei Runden ehrlich "nicht verfuegbar".
+                    raise ModbusResponseError("Antwort nur aus Nullen verworfen")
             except ModbusExceptionResponse as err:
                 # Eine Exception ist eine Auskunft des Geraets. Sie
                 # bedeutet meist, dass die Registerkarte nicht mehr zur
