@@ -35,8 +35,9 @@ async def test_range_overflow_rejected():
     client = JupiterModbusClient("127.0.0.1", port, timeout=2, message_wait=0.01)
     try:
         with pytest.raises(ModbusExceptionResponse) as exc_info:
-            await client.read_holding(0x0021, 8)
-        assert exc_info.value.code == 2
+            await client.read_holding(0x0024, 8)
+        # Gueltiger Anfang, Ende ueber 0x002A hinaus: Exception 3
+        assert exc_info.value.code == 3
     finally:
         await client.close()
         await sim.stop()

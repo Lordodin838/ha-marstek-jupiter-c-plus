@@ -149,10 +149,9 @@ def test_read_register_int32():
 
 @pytest.mark.parametrize("sweep", [False, True])
 def test_register_dump_writes_report(tmp_path, monkeypatch, sweep):
-    # Bekannte Grenze: 0x002A steht allein zwischen toten Nachbarn. Die
-    # Abkuerzung in _discover (erstes und letztes Register eines leeren
-    # 8er-Blocks tot -> ganzer Block leer) ueberspringt es.
-    expected = len(simulator.REGISTERS) - 1
+    # Der Abzug findet jedes Register, auch 0x0026-0x002A am Ende des
+    # Datenblocks.
+    expected = len(simulator.REGISTERS)
     # Die Grobsuche ueber den ganzen Adressraum auf ein paar Seiten
     # beschraenken - das Verhalten ist dasselbe, der Test bleibt schnell.
     monkeypatch.setattr(services, "COARSE_STEP", 0x4000)
@@ -170,7 +169,7 @@ def test_register_dump_writes_report(tmp_path, monkeypatch, sweep):
             payload = json.load(handle)
         assert payload["register"]["0x0010"]["wert"] == 90
         assert payload["register"]["0x0025"]["bereich"] == "Datenblock"
-        assert "0x002A" not in payload["register"]
+        assert payload["register"]["0x002A"]["wert"] == 1
         assert payload["grobsuche"] is sweep
 
         with open(path[:-5] + ".txt", encoding="utf-8") as handle:
@@ -216,3 +215,21 @@ def test_scan_marks_unstable_values_as_uncertain():
     entry = result["register"]["0x0000"]
     assert entry["sicher"] is False
     assert result["summary"]["unsicher"] == 1
+
+
+def test_read_register_past_range_end_explains_code_3(tmp_path):
+    """Am Geraet gemessen: gueltiger Anfang, Ende ueber den Bereich -> 3."""
+    async def scenario(hass):
+        result = await _call(hass, SERVICE_READ_REGISTER, {"address": 0x1008, "count": 4})
+        assert result["error"] == "Modbus-Exception 3"
+        assert result["hint"].startswith("Exception 3")
+
+    _with_simulator(tmp_path, scenario)
+
+
+def test_read_register_unknown_start_explains_code_2(tmp_path):
+    async def scenario(hass):
+        result = await _call(hass, SERVICE_READ_REGISTER, {"address": 0x002B})
+        assert result["hint"].startswith("Exception 2")
+
+    _with_simulator(tmp_path, scenario)

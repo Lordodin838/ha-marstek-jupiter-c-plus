@@ -224,6 +224,10 @@ Mitgelesen, aber ohne eigene Entität: `0x0012`, `0x0023`, `0x0024` und
 die Statusflags `0x1000`–`0x1003`, `0x1009`, `0x100A`. Wer sie
 untersuchen will, nimmt die Dienste unten.
 
+Gar nicht gelesen: `0x0026`–`0x002A`. Es gibt sie – der Datenblock reicht
+lückenlos bis `0x002A` –, aber `0x0026`–`0x0029` antworten erst nach rund
+3,6 s, und ihre Bedeutung ist unbekannt.
+
 **Was das Gerät nicht liefert:** kein Register für die
 DC-Batterieleistung (`0x000E` ist es nicht), keines für die Entladetiefe
 keine Einzelspannungen der 16 Zellen.
@@ -435,8 +439,6 @@ schreibt die Integration nie.
   Modbus, nur Fehlercodes.
 - **Kurze Fehler** zwischen zwei Abfragen können unbemerkt bleiben; der
   Fehlercode wird alle 60 s gelesen.
-- **Registerabzug:** ein einzelnes Register mitten in einem sonst leeren
-  Bereich (etwa `0x002A`) wird übersehen.
 
 ---
 
@@ -467,10 +469,12 @@ Diagnosedaten der Integration.
 <details>
 <summary><b>Modbus-Exception 2 oder 3</b></summary>
 
-**3:** Eine Anfrage umfasst mehr als 8 Register.
-**2:** Eine Anfrage reicht über das Ende eines gültigen Bereichs – nach
-einem Firmware-Update kann sich die Registerkarte verschoben haben.
-`register_dump` vorher und nachher vergleichen.
+**2:** Die Startadresse gibt es nicht – nach einem Firmware-Update kann
+sich die Registerkarte verschoben haben. `register_dump` vorher und
+nachher vergleichen.
+**3:** Eine Anfrage umfasst mehr als 8 Register, oder sie beginnt gültig
+und reicht über das Ende des Bereichs (z. B. 8 Register ab `0x1008`).
+`count` verkleinern.
 
 </details>
 

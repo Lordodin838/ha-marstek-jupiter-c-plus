@@ -37,7 +37,10 @@ REGISTERS: dict[int, int] = {
     # Zellspannungen
     0x0020: 3317, 0x0021: 3315,
     0x0022: 111, 0x0023: 38, 0x0024: 0, 0x0025: 0,
-    # Einzelgaenger zwischen toten Nachbarn
+    # 0x0026-0x0029 antworten am echten Geraet erst nach rund 3,6 s (Doku-
+    # Repository, Vollsuche 30.09.2026; am 11.12.2026 mit read_register
+    # nachgeprueft: 1, 0, 1, 0, 1). Der Datenblock endet lueckenlos bei 0x002A.
+    0x0026: 1, 0x0027: 0, 0x0028: 1, 0x0029: 0,
     0x002A: 1,
     # Statusflags
     0x1000: 1, 0x1001: 0, 0x1002: 0, 0x1003: 0,
@@ -140,10 +143,14 @@ class JupiterSimulator:
         address, count = struct.unpack(">HH", body[2:6])
         if count < 1 or count > 8:
             return exception(3)
-        # Eine Anfrage, die auch nur teilweise ins Leere reicht,
-        # scheitert komplett.
-        if any(a not in REGISTERS for a in range(address, address + count)):
+        # Gibt es schon die Startadresse nicht: Exception 2. Beginnt die
+        # Anfrage gueltig und reicht ueber das Ende des Bereichs: Exception
+        # 3 - so am 11.12.2026 am echten Geraet gemessen (0x0024 x 8,
+        # 0x0028 x 8, 0x1008 x 4). Beides scheitert komplett.
+        if address not in REGISTERS:
             return exception(2)
+        if any(a not in REGISTERS for a in range(address, address + count)):
+            return exception(3)
 
         payload = b"".join(
             struct.pack(">H", REGISTERS[a])

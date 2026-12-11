@@ -221,6 +221,10 @@ Read but without an entity of their own: `0x0012`, `0x0023`, `0x0024`
 and the status flags `0x1000`–`0x1003`, `0x1009`, `0x100A`. Use the
 services below to inspect them.
 
+Not read at all: `0x0026`–`0x002A`. They exist – the data block runs
+without gaps up to `0x002A` – but `0x0026`–`0x0029` answer only after
+about 3.6 s, and their meaning is unknown.
+
 **Not provided by the device:** no register for DC battery power
 (`0x000E` is not it), none for depth of discharge, no
 individual voltages of the 16 cells. `0x4000`–`0x43FF` is write-only.
@@ -429,8 +433,6 @@ Jupiter itself.
   available over Modbus, only error codes.
 - **Short errors** between two polls can go unnoticed; the error code is
   read every 60 s.
-- **Register dump:** a single register in the middle of an otherwise empty
-  range (such as `0x002A`) is missed.
 
 ---
 
@@ -461,10 +463,11 @@ diagnostics.
 <details>
 <summary><b>Modbus exception 2 or 3</b></summary>
 
-**3:** A request covers more than 8 registers.
-**2:** A request runs past the end of a valid range – after a firmware
-update the register map may have shifted. Compare `register_dump`
-before and after.
+**2:** The start address does not exist – after a firmware update the
+register map may have shifted. Compare `register_dump` before and after.
+**3:** A request covers more than 8 registers, or it starts at a valid
+address but runs past the end of the range (e.g. 8 registers from
+`0x1008`). Reduce `count`.
 
 </details>
 

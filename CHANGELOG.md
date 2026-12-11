@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.0.0b5
+
+Test version, not released. Checked on the real device on 11.12.2026.
+
+Testversion, nicht veröffentlicht. Am 11.12.2026 am echten Gerät
+nachgeprüft.
+
+### Fixed
+
+- **README: Modbus exceptions 2 and 3 described the wrong way round.**
+  Measured on the device: 2 = the start address does not exist; 3 = more
+  than 8 registers, *or* a request that starts at a valid address and runs
+  past the end of the range. The `read_register` action now gives the
+  matching hint for each code instead of always explaining code 2.
+- **No "known limitation" for `register_dump` after all.** 1.4.0b1 and
+  1.4.0b3 documented that the dump misses `0x002A`. That came from the test
+  simulator, which lacked `0x0026`–`0x0029`. On the device the data block
+  runs without gaps to `0x002A` (`0x0026`–`0x0029` answer after about
+  3.6 s, within the timeout), and the dump finds every register. Simulator
+  and tests now match the device; the limitation is removed from README
+  and CHANGELOG.
+
+### Behoben
+
+- **README: Modbus-Exception 2 und 3 waren vertauscht beschrieben.** Am
+  Gerät gemessen: 2 = die Startadresse gibt es nicht; 3 = mehr als 8
+  Register, *oder* eine Anfrage beginnt gültig und reicht über das Ende des
+  Bereichs. Der Dienst `read_register` gibt jetzt zu jedem Code den
+  passenden Hinweis, statt immer Code 2 zu erklären.
+- **Doch keine „bekannte Einschränkung“ beim Registerabzug.** 1.4.0b1 und
+  1.4.0b3 beschrieben, dass der Abzug `0x002A` übersieht. Das stammte aus
+  dem Test-Simulator, dem `0x0026`–`0x0029` fehlten. Am Gerät reicht der
+  Datenblock lückenlos bis `0x002A` (`0x0026`–`0x0029` antworten nach rund
+  3,6 s, innerhalb des Timeouts), und der Abzug findet jedes Register.
+  Simulator und Tests stimmen jetzt mit dem Gerät überein; die
+  Einschränkung ist aus README und CHANGELOG entfernt.
+
 ## 2.0.0b4
 
 Test version, not released. Found in the interim check of 2.0.0b3.
@@ -221,12 +258,6 @@ Integration Quality Scale sind erfüllt.
   actions and the polling logic now run against the Modbus simulator.
 - **Quality scale:** self-assessment raised to Silver.
 
-### Known limitation
-
-- `register_dump` skips an isolated register in the middle of an
-  otherwise empty block of eight, such as `0x002A`. The code comment
-  claimed otherwise and is corrected.
-
 ### Geändert
 
 - **Protokoll bei Ausfall und Rückkehr eines Registerblocks.** Eine
@@ -240,12 +271,6 @@ Integration Quality Scale sind erfüllt.
   Entfernen, beide Dienste und die Abfragelogik laufen jetzt gegen den
   Modbus-Simulator.
 - **Quality Scale:** Selbsteinschätzung auf Silber angehoben.
-
-### Bekannte Einschränkung
-
-- `register_dump` übergeht ein einzelnes Register mitten in einem sonst
-  leeren 8er-Block, etwa `0x002A`. Der Code-Kommentar behauptete das
-  Gegenteil und ist korrigiert.
 
 ## 1.3.0
 

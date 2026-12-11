@@ -141,9 +141,11 @@ ADDR_STATUS_INVERTER: Final = 0x1008
 ADDR_MAC: Final = 0x1100
 ADDR_COMM_FIRMWARE: Final = 0x1200
 
-# 0x002A antwortet mit dem Wert 1, Zweck unbekannt. Bewusst NICHT
-# gelesen: die Adresse liegt allein zwischen toten Nachbarn, eine
-# eigene Anfrage dafuer waere reine Buslast ohne Erkenntnis.
+# 0x0026-0x002A gibt es (der Datenblock ist lueckenlos bis 0x002A), Zweck
+# unbekannt. Bewusst NICHT gelesen: 0x0026-0x0029 antworten erst nach rund
+# 3,6 s - im schnellen Takt waere das reine Wartezeit ohne Erkenntnis.
+# Fruehere Annahme "0x002A allein zwischen toten Nachbarn" war falsch; sie
+# entstand mit dem Gateway-Timeout auf "Auto" (Doku-Repository, 30.09.2026).
 
 # Register, die es NICHT gibt - damit niemand sie nochmal sucht:
 #   * kein Register fuer die DC-Batterieleistung. 0x000E wurde dafuer

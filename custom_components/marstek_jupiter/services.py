@@ -45,8 +45,6 @@ _LOGGER = logging.getLogger(__name__)
 
 # Gruendlich durchsuchte Bereiche. Hier wird bei Fehlschlag halbiert,
 # deshalb werden die Raender gueltiger Bereiche genau gefunden.
-# EHRLICHE GRENZE: ein Einzelregister mitten in einem sonst leeren
-# 8er-Block (etwa 0x002A) faellt durch die Abkuerzung in _discover.
 SCAN_RANGES: tuple[tuple[int, int, str], ...] = (
     (0x0000, 0x03FF, "Datenblock"),
     (0x1000, 0x13FF, "Statusflags"),
@@ -132,7 +130,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
             return {
                 "address": f"0x{address:04X}",
                 "error": f"Modbus-Exception {err.code}",
-                "hint": "Exception 2 heisst: diese Adresse gibt es nicht.",
+                "hint": _EXCEPTION_HINTS.get(
+                    err.code, "Das Geraet hat die Anfrage abgelehnt."
+                ),
             }
         except ModbusError as err:
             raise HomeAssistantError(
@@ -181,6 +181,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
         schema=ha_schema(SCHEMA_DUMP),
         supports_response=SupportsResponse.OPTIONAL,
     )
+
+
+# Am echten Geraet gemessen (11.12.2026).
+_EXCEPTION_HINTS: dict[int, str] = {
+    2: "Exception 2: diese Startadresse gibt es nicht.",
+    3: (
+        "Exception 3: mehr als 8 Register, oder die Anfrage reicht ueber "
+        "das Ende eines gueltigen Bereichs - count verkleinern."
+    ),
+}
 
 
 def _decode(registers: list[int], data_type: str) -> Any:
