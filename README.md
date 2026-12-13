@@ -35,7 +35,7 @@
 - 🔁 **Migrate from YAML** – see the migration section below for how to
   preserve entity IDs and history
 
-Tested with firmware 142.37.213.110, device type Jupiter C 800 W – see
+Tested with firmware 143.39.213.110 (before: 142.37.213.110), device type Jupiter C 800 W – see
 *Supported devices*.
 
 ---
@@ -61,7 +61,7 @@ Tested with firmware 142.37.213.110, device type Jupiter C 800 W – see
 
 | | Status |
 |---|---|
-| Jupiter C 800 W | tested, firmware 142.37.213.110 |
+| Jupiter C 800 W | tested, firmware 143.39.213.110 and 142.37.213.110 |
 | Jupiter C 600 W / 1000 W, Jupiter E 600 W / 800 W / 1000 W | recognised by device type, not tested |
 | Elfin EE11C converter (Ethernet) | tested, settings under *Installation* |
 | Elfin EW11 converter (Wi-Fi) | same Modbus TCP function, not tested |
@@ -517,9 +517,18 @@ result fluctuates for no physical reason.
 <details>
 <summary><b>Plausibility filter</b></summary>
 
-Raw values outside physically possible limits are discarded and the
-last good value is kept. The limits are in `const.py` under
-`VALID_RANGES`.
+If a response contains a raw value outside physically possible limits,
+the whole response is discarded and the last good values are kept. The
+limits are in `const.py` under `VALID_RANGES`.
+
+The values of a response also have to fit together: PV power at most
+voltage × current for each input, battery voltage matching 16 cells
+(±2.0 V). The reason is the Elfin: now and then it hands a late answer
+from the RS485 bus to the next request. Blocks of the same length are
+then swapped, and neither transaction ID nor length shows it – observed on
+13.12.2026, state of charge 0 % and PV4 407 W at 0 V for one poll. A
+discarded response counts as a failed read; only three in a row make the
+block unavailable.
 
 Now and then the device sends a response made of zeros only. If the block
 contains a value that can never be 0 (battery or cell voltage), the whole
@@ -542,6 +551,9 @@ returns e.g. 65516 = −2.0 °C. It is accepted between −30 and 70 °C.
   house load and overshoots. A Shelly at the grid connection shows the
   same. Don't filter it out.
 - **After a firmware update** the phase detection may be 0 – restart the device once.
+- **Error code 426 = grid disconnected.** Not in the manual; observed
+  twice on 13.12.2026: it appears seconds after unplugging the grid
+  connection and clears when the grid is back.
 - **`0x0011` is the error code**, not the battery current. The register
   returns in decimal what the manual lists in hex (1062 = 0x426).
 - **`0x0020` / `0x0021` are cell voltages**, not temperatures: value

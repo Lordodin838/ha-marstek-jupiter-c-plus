@@ -46,9 +46,20 @@ from .const import (
     TIER_STATUS,
     SIGNED_ADDRESSES,
     VALID_RANGES,
+    ADDR_BATTERY_VOLTAGE,
+    ADDR_CELL_VOLTAGE_MAX,
+    ADDR_CELL_VOLTAGE_MIN,
     ADDR_GRID_POWER,
+    ADDR_PV_CURRENT,
     ADDR_PV_POWER,
+    ADDR_PV_VOLTAGE,
+    BATTERY_CELL_TOLERANCE,
+    CELL_COUNT,
     ENERGY_MAX_GAP,
+    PV_POWER_MARGIN_FACTOR,
+    PV_POWER_MARGIN_WATT,
+    Block,
+    block_for_address,
 )
 from .modbus import (
     JupiterModbusClient,
@@ -86,6 +97,74 @@ _ZERO_IMPOSSIBLE: frozenset[str] = frozenset(
         if block.start <= address <= block.end
     )
 )
+
+
+def _out_of_range(address: int, raw: int) -> bool:
+    """Liegt ein Rohwert ausserhalb seines gueltigen Bereichs?"""
+    if address == ADDR_GRID_POWER:
+        return abs(to_int16(raw)) > GRID_POWER_LIMIT
+    limits = VALID_RANGES.get(address)
+    if limits is None:
+        return False
+    checked = to_int16(raw) if address in SIGNED_ADDRESSES else raw
+    return not limits[0] <= checked <= limits[1]
+
+
+def _frame_problem(
+    block: Block, values: list[int], data: JupiterData
+) -> str | None:
+    """Prueft, ob die Werte einer Antwort zueinander passen.
+
+    Rueckgabe: Beschreibung des Widerspruchs, sonst None.
+
+    Hintergrund: Der Elfin ordnet eine verspaetete Antwort vom RS485-Bus
+    gelegentlich der naechsten Anfrage zu. Gleich lange Bloecke sind dann
+    vertauscht, ohne dass Transaktionsnummer oder Laenge es verraten
+    (13.12.2026: 0x0009-0x0010 bekam den Inhalt von 0x0001-0x0008 -
+    Ladezustand 0 %, Batterie 48,8 V, PV4 407 W bei 0 V). Drei Proben:
+
+    * Ein Wert ausserhalb seines Bereichs macht die ganze Antwort
+      verdaechtig, nicht nur den einen Wert. Bis 2.0.0b5 wurde nur dieser
+      Wert verworfen und der Rest uebernommen.
+    * PV-Leistung hoechstens Spannung mal Strom, fuer jeden Eingang, der
+      ganz in diesem Block liegt.
+    * Batteriespannung passend zu 16 Zellen, sobald Zellspannungen aus
+      einem gesunden langsamen Block vorliegen.
+    """
+    frame = {block.start + i: raw for i, raw in enumerate(values)}
+
+    for address, raw in frame.items():
+        if _out_of_range(address, raw):
+            return f"0x{address:04X} = {raw} ausserhalb des gueltigen Bereichs"
+
+    for n, (va, ia, pa) in enumerate(
+        zip(ADDR_PV_VOLTAGE, ADDR_PV_CURRENT, ADDR_PV_POWER), start=1
+    ):
+        if va in frame and ia in frame and pa in frame:
+            volts = frame[va] / 10
+            amps = (frame[ia] + 1) / 10
+            limit = volts * amps * PV_POWER_MARGIN_FACTOR + PV_POWER_MARGIN_WATT
+            if frame[pa] > limit:
+                return (
+                    f"PV{n} {frame[pa]} W bei {volts:.1f} V und "
+                    f"{frame[ia] / 10:.1f} A"
+                )
+
+    if ADDR_BATTERY_VOLTAGE in frame:
+        cmax = data.registers.get(ADDR_CELL_VOLTAGE_MAX)
+        cmin = data.registers.get(ADDR_CELL_VOLTAGE_MIN)
+        cells_fresh = data.healthy(block_for_address(ADDR_CELL_VOLTAGE_MAX)) and (
+            data.healthy(block_for_address(ADDR_CELL_VOLTAGE_MIN))
+        )
+        if cmax is not None and cmin is not None and cells_fresh:
+            battery = frame[ADDR_BATTERY_VOLTAGE] / 10
+            expected = (cmax + cmin) / 2 * CELL_COUNT / 1000
+            if abs(battery - expected) > BATTERY_CELL_TOLERANCE:
+                return (
+                    f"Batterie {battery:.1f} V, Zellen ergeben {expected:.1f} V"
+                )
+
+    return None
 
 
 @dataclass
@@ -204,6 +283,14 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
                     # Werte bleiben, und kommt so etwas dauerhaft, wird der
                     # Block nach drei Runden ehrlich "nicht verfuegbar".
                     raise ModbusResponseError("Antwort nur aus Nullen verworfen")
+                problem = _frame_problem(block, values, data)
+                if problem is not None:
+                    # Wie bei den Nullen: die ganze Antwort ist
+                    # unbrauchbar, die letzten guten Werte bleiben.
+                    data.rejected += 1
+                    raise ModbusResponseError(
+                        f"Antwort verworfen, Werte passen nicht zusammen: {problem}"
+                    )
             except ModbusExceptionResponse as err:
                 # Eine Exception ist eine Auskunft des Geraets. Sie
                 # bedeutet meist, dass die Registerkarte nicht mehr zur
@@ -365,29 +452,18 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
         rejected = 0
         for offset, raw in enumerate(values):
             address = start + offset
-
-            if address == ADDR_GRID_POWER:
-                # Vorzeichenbehaftet. Die verbreitete Community-Karte
-                # fuehrt 0x000D als unsigned - als uint16 erschiene ein
-                # Netzbezug als rund 65000 W und wuerde jede
-                # Hausverbrauchs-Rechnung zerlegen.
-                if abs(to_int16(raw)) > GRID_POWER_LIMIT:
-                    rejected += 1
-                    continue
-                data.registers[address] = raw
-                continue
-
-            limits = VALID_RANGES.get(address)
-            checked = to_int16(raw) if address in SIGNED_ADDRESSES else raw
-            if limits is not None and not limits[0] <= checked <= limits[1]:
+            # Netzleistung ist vorzeichenbehaftet. Die verbreitete
+            # Community-Karte fuehrt 0x000D als unsigned - als uint16
+            # erschiene ein Netzbezug als rund 65000 W und wuerde jede
+            # Hausverbrauchs-Rechnung zerlegen.
+            if _out_of_range(address, raw):
                 rejected += 1
                 _LOGGER.debug(
-                    "0x%04X: Rohwert %d ausserhalb %s - verworfen, "
-                    "letzter guter Wert bleibt stehen",
-                    address, raw, limits,
+                    "0x%04X: Rohwert %d ausserhalb des gueltigen Bereichs - "
+                    "verworfen, letzter guter Wert bleibt stehen",
+                    address, raw,
                 )
                 continue
-
             data.registers[address] = raw
         return rejected
 

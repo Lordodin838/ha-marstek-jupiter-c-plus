@@ -31,6 +31,8 @@ def test_module_firmware():
 def test_error_code_1062():
     # 1062 dezimal = 0x426 - genau der Fall vom 15.09.2026
     assert const.error_text(1062).startswith("0x426 -"), const.error_text(1062)
+    # Am 13.12.2026 zweimal beim Ziehen des Netzsteckers beobachtet.
+    assert const.error_text(1062) == "0x426 - Netz getrennt"
 
 
 def test_error_code_zero():

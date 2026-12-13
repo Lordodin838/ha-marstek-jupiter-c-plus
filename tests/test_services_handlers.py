@@ -169,6 +169,9 @@ def test_register_dump_writes_report(tmp_path, monkeypatch, sweep):
             payload = json.load(handle)
         assert payload["register"]["0x0010"]["wert"] == 90
         assert payload["register"]["0x0025"]["bereich"] == "Datenblock"
+        assert payload["register"]["0x1008"]["bereich"] == "Statusflags"
+        assert payload["register"]["0x1100"]["bereich"] == "MAC-Adresse (ASCII)"
+        assert payload["register"]["0x1205"]["bereich"] == "Kommunikationsmodul (ASCII)"
         assert payload["register"]["0x002A"]["wert"] == 1
         assert payload["grobsuche"] is sweep
 

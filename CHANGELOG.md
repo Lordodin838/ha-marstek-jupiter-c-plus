@@ -1,5 +1,69 @@
 # Changelog
 
+## 2.0.0b6
+
+Test version, not released. Found in the check of 2.0.0b5 on 13.12.2026.
+
+Testversion, nicht veröffentlicht. Gefunden bei der Prüfung von 2.0.0b5
+am 13.12.2026.
+
+### Fixed
+
+- **Swapped responses from the Elfin are discarded.** On 13.12.2026 the
+  Elfin answered the request for `0x0009`–`0x0010` with the content of
+  `0x0001`–`0x0008`. Both blocks are 8 registers long and the transaction
+  ID was correct, so nothing at protocol level showed it, and every value
+  was within its limits on its own: state of charge 0 %, battery 48.8 V,
+  PV4 407 W at 0 V for one poll. A response now has to be consistent: PV
+  power at most voltage × current for each input in the block, battery
+  voltage matching 16 cells (±2.0 V, as soon as fresh cell voltages are
+  known). Otherwise the whole response is discarded and the last good
+  values stay; it counts as a failed read.
+- **A value out of range discards the whole response.** Until 2.0.0b5
+  only that one value was dropped and the rest of the response was used.
+  An out-of-range value is a sign of a swapped response, for example when
+  `0x0001`–`0x0008` gets the content of `0x0009`–`0x0010`.
+
+### Changed
+
+- **Error code 426 is shown as "Netz getrennt" (grid disconnected).** It
+  is not in the manual; observed twice on 13.12.2026 right after the
+  grid plug was pulled.
+- **Register dump:** the areas `0x1100`–`0x1105` and `0x1200`–`0x1205` are
+  labelled as MAC address and communication module instead of "status
+  flags".
+- **README:** tested with firmware 143.39.213.110; consistency check and
+  error code 426 described.
+
+### Behoben
+
+- **Vertauschte Antworten des Elfin werden verworfen.** Am 13.12.2026
+  beantwortete der Elfin die Anfrage für `0x0009`–`0x0010` mit dem Inhalt
+  von `0x0001`–`0x0008`. Beide Blöcke sind 8 Register lang, die
+  Transaktionsnummer stimmte – auf Protokollebene war nichts zu sehen, und
+  jeder Wert lag für sich im gültigen Bereich: Ladezustand 0 %, Batterie
+  48,8 V, PV4 407 W bei 0 V für eine Abfrage. Eine Antwort muss jetzt in
+  sich stimmig sein: PV-Leistung höchstens Spannung × Strom für jeden
+  Eingang im Block, Batteriespannung passend zu 16 Zellen (±2,0 V, sobald
+  frische Zellspannungen vorliegen). Sonst wird die ganze Antwort
+  verworfen, die letzten guten Werte bleiben; sie zählt als gescheiterte
+  Lesung.
+- **Ein Wert außerhalb seines Bereichs verwirft die ganze Antwort.** Bis
+  2.0.0b5 wurde nur dieser eine Wert verworfen und der Rest übernommen.
+  Ein Wert außerhalb des Bereichs ist ein Zeichen für eine vertauschte
+  Antwort, etwa wenn `0x0001`–`0x0008` den Inhalt von `0x0009`–`0x0010`
+  bekommt.
+
+### Geändert
+
+- **Fehlercode 426 heißt jetzt „Netz getrennt“.** Steht nicht im
+  Handbuch; am 13.12.2026 zweimal direkt nach dem Ziehen des Netzsteckers
+  beobachtet.
+- **Registerabzug:** Die Bereiche `0x1100`–`0x1105` und `0x1200`–`0x1205`
+  heißen MAC-Adresse und Kommunikationsmodul statt „Statusflags“.
+- **README:** getestet mit Firmware 143.39.213.110; Stimmigkeitsprüfung
+  und Fehlercode 426 beschrieben.
+
 ## 2.0.0b5
 
 Test version, not released. Checked on the real device on 11.12.2026.

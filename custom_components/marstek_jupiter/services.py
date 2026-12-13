@@ -47,7 +47,10 @@ _LOGGER = logging.getLogger(__name__)
 # deshalb werden die Raender gueltiger Bereiche genau gefunden.
 SCAN_RANGES: tuple[tuple[int, int, str], ...] = (
     (0x0000, 0x03FF, "Datenblock"),
-    (0x1000, 0x13FF, "Statusflags"),
+    (0x1000, 0x10FF, "Statusflags"),
+    # Bis 2.0.0b5 lief alles ab 0x1000 unter "Statusflags".
+    (0x1100, 0x11FF, "MAC-Adresse (ASCII)"),
+    (0x1200, 0x13FF, "Kommunikationsmodul (ASCII)"),
     (0x4000, 0x43FF, "Schreibregister (lesend meist leer)"),
 )
 COARSE_STEP = 0x0100

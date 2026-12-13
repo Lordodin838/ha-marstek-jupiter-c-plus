@@ -182,6 +182,23 @@ SIGNED_ADDRESSES: Final[frozenset[int]] = frozenset({ADDR_TEMPERATURE})
 # Netzleistung ist vorzeichenbehaftet und wird getrennt geprueft.
 GRID_POWER_LIMIT: Final = 5000
 
+# Stimmigkeit einer Antwort (seit 2.0.0b6). Am 13.12.2026 lieferte der
+# Elfin fuer 0x0009-0x0010 die Antwort, die zu 0x0001-0x0008 gehoerte -
+# beide Bloecke sind 8 Register lang, die Transaktionsnummer stimmte, und
+# jeder Wert lag fuer sich im gueltigen Bereich. Erkennbar ist so eine
+# Antwort nur daran, dass ihre Werte nicht zueinander passen.
+#
+# PV-Leistung gegen Spannung mal Strom: Strom hat 0,1 A Aufloesung, daher
+# eine Stufe Aufschlag, dazu 10 % und 5 W Spielraum.
+PV_POWER_MARGIN_FACTOR: Final = 1.1
+PV_POWER_MARGIN_WATT: Final = 5
+# Batteriespannung gegen 16 Zellen (LiFePO4, 16S). Die Zellspannungen
+# kommen aus dem langsamen Takt und sind bis zu einer Minute alt - beim
+# Wechsel von Entladen auf Laden springt die Spannung in der Zeit um
+# rund 1 V. 2,0 V Spielraum.
+CELL_COUNT: Final = 16
+BATTERY_CELL_TOLERANCE: Final = 2.0  # V
+
 DEVICE_TYPES: Final[dict[int, str]] = {
     0: "Jupiter C 800 W",
     1: "Jupiter C 1000 W",
@@ -208,9 +225,12 @@ ERROR_CODES: Final[dict[str, str]] = {
     "422": "Netz-Überstrom",
     # 426 steht nicht im Handbuch - zwischen 422 und 440 ist nichts
     # vergeben. Im Photovoltaikforum laeuft der Thread dazu unter
-    # "Fehlercode 426, der Unbekannte". Bewusst als undokumentiert
-    # gefuehrt statt geraten.
-    "426": "undokumentiert (tritt in der Praxis sporadisch auf)",
+    # "Fehlercode 426, der Unbekannte". Am 13.12.2026 zweimal am Geraet
+    # beobachtet: der Code kam jeweils Sekunden nach dem Ziehen des
+    # Netzsteckers und verschwand, als das Netz wieder da war. Passt zur
+    # 4xx-Gruppe (netzseitige Fehler). Eigene Beobachtung, nicht aus dem
+    # Handbuch.
+    "426": "Netz getrennt",
     "440": "Batterie-Überspannung",
     "441": "Batterie-Überstrom",
     "442": "Batterie-Unterspannung",

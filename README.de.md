@@ -36,7 +36,7 @@
 - 🔁 **Umstieg von YAML** – wie Entity-IDs und Verlauf erhalten bleiben,
   steht im Abschnitt zur Migration weiter unten
 
-Getestet mit Firmware 142.37.213.110, Gerätetyp Jupiter C 800 W – siehe
+Getestet mit Firmware 143.39.213.110 (davor 142.37.213.110), Gerätetyp Jupiter C 800 W – siehe
 *Unterstützte Geräte*.
 
 ---
@@ -62,7 +62,7 @@ Getestet mit Firmware 142.37.213.110, Gerätetyp Jupiter C 800 W – siehe
 
 | | Stand |
 |---|---|
-| Jupiter C 800 W | getestet, Firmware 142.37.213.110 |
+| Jupiter C 800 W | getestet, Firmware 143.39.213.110 und 142.37.213.110 |
 | Jupiter C 600 W / 1000 W, Jupiter E 600 W / 800 W / 1000 W | erkannt am Gerätetyp, nicht getestet |
 | Umsetzer Elfin EE11C (LAN) | getestet, Einstellungen siehe *Installation* |
 | Umsetzer Elfin EW11 (WLAN) | gleiche Modbus-TCP-Funktion, nicht getestet |
@@ -525,9 +525,18 @@ schwankt das Ergebnis ohne physikalischen Grund.
 <details>
 <summary><b>Plausibilitätsfilter</b></summary>
 
-Rohwerte außerhalb physikalisch möglicher Grenzen werden verworfen, der
-letzte gute Wert bleibt stehen. Die Grenzen stehen in `const.py` unter
-`VALID_RANGES`.
+Enthält eine Antwort einen Rohwert außerhalb physikalisch möglicher
+Grenzen, wird die ganze Antwort verworfen, die letzten guten Werte bleiben
+stehen. Die Grenzen stehen in `const.py` unter `VALID_RANGES`.
+
+Außerdem müssen die Werte einer Antwort zueinander passen: PV-Leistung
+höchstens Spannung × Strom je Eingang, Batteriespannung passend zu
+16 Zellen (±2,0 V). Grund ist der Elfin: Er ordnet gelegentlich eine
+verspätete Antwort vom RS485-Bus der nächsten Anfrage zu. Gleich lange
+Blöcke sind dann vertauscht, ohne dass Transaktionsnummer oder Länge es
+verraten – beobachtet am 13.12.2026, Ladezustand 0 % und PV4 407 W bei
+0 V für eine Abfrage. Eine verworfene Antwort zählt als gescheiterte
+Lesung; erst drei in Folge machen den Block nicht verfügbar.
 
 Gelegentlich schickt das Gerät eine Antwort nur aus Nullen. Enthält der
 Block einen Wert, der nie 0 sein kann (Batterie- oder Zellspannung), wird
@@ -552,6 +561,9 @@ zwischen −30 und 70 °C.
   dasselbe. Nicht wegfiltern.
 - **Nach einem Firmware-Update** kann die Phasendiagnose auf 0 stehen –
   das Gerät einmal neu starten.
+- **Fehlercode 426 = Netz getrennt.** Steht nicht im Handbuch; am
+  13.12.2026 zweimal beobachtet: Er kommt Sekunden nach dem Ziehen des
+  Netzsteckers und verschwindet, wenn das Netz wieder da ist.
 - **`0x0011` ist der Fehlercode**, nicht der Batteriestrom. Das Register
   liefert dezimal, was das Handbuch hexadezimal notiert
   (1062 = 0x426).
