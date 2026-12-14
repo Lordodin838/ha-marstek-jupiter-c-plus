@@ -243,11 +243,11 @@ class FullScan:
         progress = self.progress
         progress.done = progress.total - len(todo)
         progress.resumed_from = progress.done
-        for entry in done.values():
-            kind = verdict(entry)
+        for earlier in done.values():
+            kind = verdict(earlier)
             progress.hits += kind == "wert"
             progress.odd += kind == "auffaellig"
-            progress.dropouts += "zweit" in entry and kind != "auffaellig"
+            progress.dropouts += "zweit" in earlier and kind != "auffaellig"
 
         silent_in_a_row = 0
         last_report = time.monotonic()

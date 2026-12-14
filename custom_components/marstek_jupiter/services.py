@@ -297,6 +297,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
         async def _run() -> None:
             try:
+                await _scan_and_report()
+            finally:
+                # Egal wie die Suche endet - auch bei einem unerwarteten
+                # Fehler: den Platz freigeben, sonst meldet jeder weitere
+                # Aufruf "laeuft bereits" bis zum Neustart.
+                _scans(hass).pop(entry.entry_id, None)
+
+        async def _scan_and_report() -> None:
+            try:
                 done = await scan.run()
             except asyncio.CancelledError:
                 _notify(
@@ -307,7 +316,6 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 )
                 raise
             except ScanAborted as err:
-                _scans(hass).pop(entry.entry_id, None)
                 _LOGGER.warning("Vollsuche '%s' abgebrochen: %s", label, err)
                 _notify(
                     hass,
@@ -316,7 +324,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
                     "Derselbe Aufruf mit derselben Bezeichnung setzt fort.",
                 )
                 return
-            _scans(hass).pop(entry.entry_id, None)
+            except Exception as err:  # noqa: BLE001 - Hintergrundaufgabe
+                _LOGGER.warning("Vollsuche '%s' mit Fehler beendet: %s", label, err)
+                _notify(
+                    hass,
+                    f"Jupiter Vollsuche '{label}' mit Fehler beendet",
+                    f"{err}. {_progress_text(scan.progress)}\n\n"
+                    "Derselbe Aufruf mit derselben Bezeichnung setzt fort.",
+                )
+                return
             in_range = {a: e for a, e in done.items() if start <= a <= end}
             text, short = summarize(in_range, label)
             report = path.removesuffix(".jsonl") + ".txt"

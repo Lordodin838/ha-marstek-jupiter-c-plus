@@ -339,3 +339,34 @@ def test_full_scan_rejects_reversed_range(tmp_path):
             await _call(hass, SERVICE_FULL_SCAN, {"start": 10, "end": 5})
 
     _with_simulator(tmp_path, scenario)
+
+
+@pytest.mark.parametrize(
+    ("error", "title"),
+    [
+        (OSError("Platte voll"), "mit Fehler beendet"),
+        (services.ScanAborted("Geraet seit 10 Minuten nicht erreichbar"), "abgebrochen"),
+    ],
+)
+def test_full_scan_failure_frees_the_slot(tmp_path, monkeypatch, error, title):
+    """Endet die Suche mit einem Fehler, darf sie keinen Platz blockieren -
+    sonst hiesse jeder weitere Aufruf "laeuft bereits" bis zum Neustart."""
+
+    async def broken_run(self):
+        raise error
+
+    monkeypatch.setattr(services.FullScan, "run", broken_run)
+
+    async def scenario(hass):
+        await _call(hass, SERVICE_FULL_SCAN, {"label": "x", "start": 0, "end": 1})
+        await hass.data[services.DATA_FULL_SCANS]["e1"].task
+        assert "e1" not in hass.data[services.DATA_FULL_SCANS]
+        await asyncio.gather(*hass.tasks)
+        titles = [c[2]["title"] for c in hass.services.calls]
+        assert any(title in t for t in titles)
+        # Ein neuer Aufruf wird angenommen.
+        reply = await _call(hass, SERVICE_FULL_SCAN, {"label": "x", "start": 0, "end": 1})
+        assert reply["status"] == "gestartet"
+        await hass.data[services.DATA_FULL_SCANS]["e1"].task
+
+    _with_simulator(tmp_path, scenario)
