@@ -1,378 +1,144 @@
 # Changelog
 
-## 2.0.0b7
+## 2.0.0
 
-Test version, not released.
-
-Testversion, nicht veröffentlicht.
-
-### Added
-
-- **Full scan (`marstek_jupiter.full_scan`).** Reads every address of the
-  chosen range on its own and so also finds single registers between dead
-  neighbours, which the coarse sweep of the register dump cannot. Runs in
-  the background next to the regular polling (about six hours for the
-  whole address space), posts its progress as a notification every five
-  minutes and writes each address to
-  `config/marstek_jupiter/vollsuche_<label>.jsonl` at once. The same call
-  with the same label resumes after a restart or after
-  `marstek_jupiter.full_scan_stop`. Silent addresses are asked again after
-  a pause; a clear answer then counts as a dropout. Fires
-  `marstek_jupiter_full_scan` with the summary when done. Ported from the
-  `vollsuche.py` tool of the documentation repository, which mapped the
-  device on 30.09.2026.
-
-### Neu
-
-- **Vollsuche (`marstek_jupiter.full_scan`).** Fragt jede Adresse des
-  gewählten Bereichs einzeln ab und findet so auch einzelne Register
-  zwischen toten Nachbarn, was die Grobsuche des Registerabzugs nicht
-  kann. Läuft im Hintergrund neben der normalen Abfrage (gut sechs
-  Stunden für den ganzen Adressraum), meldet den Stand alle fünf Minuten
-  als Benachrichtigung und schreibt jede Adresse sofort nach
-  `config/marstek_jupiter/vollsuche_<label>.jsonl`. Derselbe Aufruf mit
-  derselben Bezeichnung setzt nach einem Neustart oder nach
-  `marstek_jupiter.full_scan_stop` fort. Stumme Adressen werden nach einer
-  Pause noch einmal gefragt; eine eindeutige Antwort zählt dann als
-  Aussetzer. Am Ende kommt das Ereignis `marstek_jupiter_full_scan` mit
-  der Zusammenfassung. Übernommen aus dem Werkzeug `vollsuche.py` des
-  Doku-Repositories, mit dem das Gerät am 30.09.2026 vermessen wurde.
-
-## 2.0.0b6
-
-Test version, not released. Found in the check of 2.0.0b5 on 13.12.2026.
-
-Testversion, nicht veröffentlicht. Gefunden bei der Prüfung von 2.0.0b5
-am 13.12.2026.
-
-### Fixed
-
-- **Swapped responses from the Elfin are discarded.** On 13.12.2026 the
-  Elfin answered the request for `0x0009`–`0x0010` with the content of
-  `0x0001`–`0x0008`. Both blocks are 8 registers long and the transaction
-  ID was correct, so nothing at protocol level showed it, and every value
-  was within its limits on its own: state of charge 0 %, battery 48.8 V,
-  PV4 407 W at 0 V for one poll. A response now has to be consistent: PV
-  power at most voltage × current for each input in the block, battery
-  voltage matching 16 cells (±2.0 V, as soon as fresh cell voltages are
-  known). Otherwise the whole response is discarded and the last good
-  values stay; it counts as a failed read.
-- **A value out of range discards the whole response.** Until 2.0.0b5
-  only that one value was dropped and the rest of the response was used.
-  An out-of-range value is a sign of a swapped response, for example when
-  `0x0001`–`0x0008` gets the content of `0x0009`–`0x0010`.
-
-### Changed
-
-- **Error code 426 is shown as "Netz getrennt" (grid disconnected).** It
-  is not in the manual; observed twice on 13.12.2026 right after the
-  grid plug was pulled.
-- **Register dump:** the areas `0x1100`–`0x1105` and `0x1200`–`0x1205` are
-  labelled as MAC address and communication module instead of "status
-  flags".
-- **README:** tested with firmware 143.39.213.110; consistency check and
-  error code 426 described.
-
-### Behoben
-
-- **Vertauschte Antworten des Elfin werden verworfen.** Am 13.12.2026
-  beantwortete der Elfin die Anfrage für `0x0009`–`0x0010` mit dem Inhalt
-  von `0x0001`–`0x0008`. Beide Blöcke sind 8 Register lang, die
-  Transaktionsnummer stimmte – auf Protokollebene war nichts zu sehen, und
-  jeder Wert lag für sich im gültigen Bereich: Ladezustand 0 %, Batterie
-  48,8 V, PV4 407 W bei 0 V für eine Abfrage. Eine Antwort muss jetzt in
-  sich stimmig sein: PV-Leistung höchstens Spannung × Strom für jeden
-  Eingang im Block, Batteriespannung passend zu 16 Zellen (±2,0 V, sobald
-  frische Zellspannungen vorliegen). Sonst wird die ganze Antwort
-  verworfen, die letzten guten Werte bleiben; sie zählt als gescheiterte
-  Lesung.
-- **Ein Wert außerhalb seines Bereichs verwirft die ganze Antwort.** Bis
-  2.0.0b5 wurde nur dieser eine Wert verworfen und der Rest übernommen.
-  Ein Wert außerhalb des Bereichs ist ein Zeichen für eine vertauschte
-  Antwort, etwa wenn `0x0001`–`0x0008` den Inhalt von `0x0009`–`0x0010`
-  bekommt.
-
-### Geändert
-
-- **Fehlercode 426 heißt jetzt „Netz getrennt“.** Steht nicht im
-  Handbuch; am 13.12.2026 zweimal direkt nach dem Ziehen des Netzsteckers
-  beobachtet.
-- **Registerabzug:** Die Bereiche `0x1100`–`0x1105` und `0x1200`–`0x1205`
-  heißen MAC-Adresse und Kommunikationsmodul statt „Statusflags“.
-- **README:** getestet mit Firmware 143.39.213.110; Stimmigkeitsprüfung
-  und Fehlercode 426 beschrieben.
-
-## 2.0.0b5
-
-Test version, not released. Checked on the real device on 11.12.2026.
-
-Testversion, nicht veröffentlicht. Am 11.12.2026 am echten Gerät
-nachgeprüft.
-
-### Fixed
-
-- **README: Modbus exceptions 2 and 3 described the wrong way round.**
-  Measured on the device: 2 = the start address does not exist; 3 = more
-  than 8 registers, *or* a request that starts at a valid address and runs
-  past the end of the range. The `read_register` action now gives the
-  matching hint for each code instead of always explaining code 2.
-- **No "known limitation" for `register_dump` after all.** 1.4.0b1 and
-  1.4.0b3 documented that the dump misses `0x002A`. That came from the test
-  simulator, which lacked `0x0026`–`0x0029`. On the device the data block
-  runs without gaps to `0x002A` (`0x0026`–`0x0029` answer after about
-  3.6 s, within the timeout), and the dump finds every register. Simulator
-  and tests now match the device; the limitation is removed from README
-  and CHANGELOG.
-
-### Behoben
-
-- **README: Modbus-Exception 2 und 3 waren vertauscht beschrieben.** Am
-  Gerät gemessen: 2 = die Startadresse gibt es nicht; 3 = mehr als 8
-  Register, *oder* eine Anfrage beginnt gültig und reicht über das Ende des
-  Bereichs. Der Dienst `read_register` gibt jetzt zu jedem Code den
-  passenden Hinweis, statt immer Code 2 zu erklären.
-- **Doch keine „bekannte Einschränkung“ beim Registerabzug.** 1.4.0b1 und
-  1.4.0b3 beschrieben, dass der Abzug `0x002A` übersieht. Das stammte aus
-  dem Test-Simulator, dem `0x0026`–`0x0029` fehlten. Am Gerät reicht der
-  Datenblock lückenlos bis `0x002A` (`0x0026`–`0x0029` antworten nach rund
-  3,6 s, innerhalb des Timeouts), und der Abzug findet jedes Register.
-  Simulator und Tests stimmen jetzt mit dem Gerät überein; die
-  Einschränkung ist aus README und CHANGELOG entfernt.
-
-## 2.0.0b4
-
-Test version, not released. Found in the interim check of 2.0.0b3.
-
-Testversion, nicht veröffentlicht. Gefunden bei der Zwischenprüfung von
-2.0.0b3.
-
-### Fixed
-
-- **State of charge and temperature briefly at 0.** On 09.12.2026 the
-  device answered one poll of `0x0009`–`0x0010` with zeros only. The
-  plausibility filter discarded the battery voltage (0 V is impossible),
-  but 0 % and 0.0 °C are valid values and got through for one round. A
-  response made of zeros only is now discarded as a whole if its block
-  contains a value that can never be 0 (battery or cell voltage); the last
-  good values stay. It counts as a failed read, so a device that keeps
-  sending zeros makes the block unavailable after three rounds. The PV
-  block, where zeros are normal at night, is not affected.
-
-### Behoben
-
-- **Ladezustand und Temperatur kurz auf 0.** Am 09.12.2026 beantwortete
-  das Gerät eine Abfrage von `0x0009`–`0x0010` nur mit Nullen. Der
-  Plausibilitätsfilter verwarf die Batteriespannung (0 V ist unmöglich),
-  0 % und 0,0 °C sind aber gültige Werte und kamen für eine Runde durch.
-  Eine Antwort nur aus Nullen wird jetzt ganz verworfen, wenn ihr Block
-  einen Wert enthält, der nie 0 sein kann (Batterie- oder Zellspannung);
-  die letzten guten Werte bleiben. Sie zählt als gescheiterte Lesung –
-  schickt das Gerät dauerhaft Nullen, wird der Block nach drei Runden
-  nicht verfügbar. Der PV-Block, in dem nachts Nullen normal sind, ist
-  nicht betroffen.
-
-## 2.0.0b3
-
-Test version, not released. Found while testing 2.0.0b2 on the real
-device.
-
-Testversion, nicht veröffentlicht. Gefunden beim Test von 2.0.0b2 am
-echten Gerät.
-
-### Fixed
-
-- **"Reconfigure" reloaded the integration twice** and Home Assistant
-  logged a warning ("has an update listener and should use it for
-  scheduling a reload"). A loaded entry is now reloaded only by its own
-  update listener, and only if the connection actually changed. An entry
-  waiting for a retry – typically because the device got a new IP
-  address – is reloaded by the dialog itself. The same applies when the
-  same device is added again with a new address.
-
-### Behoben
-
-- **„Neu konfigurieren“ lud die Integration doppelt neu**, und Home
-  Assistant schrieb eine Warnung ins Protokoll („has an update listener
-  and should use it for scheduling a reload“). Ein geladener Eintrag wird
-  jetzt nur über seinen eigenen Update-Listener neu geladen, und nur, wenn
-  sich die Verbindung wirklich geändert hat. Ein Eintrag, der auf einen
-  neuen Versuch wartet – typisch, wenn das Gerät eine neue IP-Adresse
-  bekommen hat –, wird vom Dialog selbst neu geladen. Dasselbe gilt, wenn
-  dasselbe Gerät mit neuer Adresse erneut hinzugefügt wird.
-
-## 2.0.0b2
-
-Test version, not released. Found while testing 2.0.0b1 on the real
-device.
-
-Testversion, nicht veröffentlicht. Gefunden beim Test von 2.0.0b1 am
-echten Gerät.
-
-### Fixed
-
-- **"Reconfigure" always failed with "No response".** The Elfin accepts
-  only one connection, and the running integration was holding it, so
-  the connection test could not get through – even with the correct
-  address. The running poll now releases its connection for the test and
-  reconnects afterwards. Adding the same device again (to update its IP
-  address) had the same problem and is fixed too.
-
-### Behoben
-
-- **„Neu konfigurieren“ scheiterte immer mit „Keine Antwort“.** Der Elfin
-  nimmt nur eine Verbindung an, und die laufende Integration hielt sie –
-  der Verbindungstest kam deshalb nicht durch, auch mit richtiger
-  Adresse. Die laufende Abfrage gibt ihre Verbindung für den Test jetzt
-  frei und verbindet danach wieder. Dasselbe Problem hatte das erneute
-  Hinzufügen desselben Geräts (um die IP-Adresse zu aktualisieren); auch
-  das ist behoben.
-
-## 2.0.0b1
-
-Test version, not released. The integration now meets every rule of the
-Home Assistant Integration Quality Scale (self-assessment: Platinum).
+The integration now meets every rule of the Home Assistant Integration
+Quality Scale (self-assessment: **Platinum**, up from Bronze in 1.3.0).
 The major version marks that milestone – **nothing breaks**: entity IDs,
-history, options and automations stay as they are.
+history, options and automations stay as they are. Tested on the device
+with firmware 142.37.213.110 and 143.39.213.110 and the Elfin EE11C.
 
-Testversion, nicht veröffentlicht. Die Integration erfüllt jetzt jede
-Regel der Home Assistant Integration Quality Scale (Selbsteinschätzung:
-Platin). Die neue Hauptversion markiert diesen Schritt – **es bricht
-nichts**: Entity-IDs, Verlauf, Einstellungen und Automationen bleiben,
-wie sie sind.
-
-### Changed
-
-- **Strict typing:** the code passes `mypy --strict` against Home
-  Assistant 2026.12. A new CI job checks it on every change. The config
-  entry carries its runtime data typed (`JupiterConfigEntry`).
-- **Quality scale:** self-assessment raised to Platinum.
-
-### Geändert
-
-- **Strenge Typprüfung:** der Code besteht `mypy --strict` gegen Home
-  Assistant 2026.12. Ein neuer CI-Job prüft das bei jeder Änderung. Der
-  Konfigurationseintrag trägt seine Laufzeitdaten typisiert
-  (`JupiterConfigEntry`).
-- **Quality Scale:** Selbsteinschätzung auf Platin angehoben.
-
-## 1.4.0b3
-
-Test version, not released. All Gold rules of the Home Assistant
-Integration Quality Scale are now met.
-
-Testversion, nicht veröffentlicht. Alle Gold-Regeln der Home Assistant
-Integration Quality Scale sind erfüllt.
+Die Integration erfüllt jetzt jede Regel der Home Assistant Integration
+Quality Scale (Selbsteinschätzung: **Platin**, in 1.3.0 Bronze). Die neue
+Hauptversion markiert diesen Schritt – **es bricht nichts**: Entity-IDs,
+Verlauf, Einstellungen und Automationen bleiben, wie sie sind. Am Gerät
+getestet mit Firmware 142.37.213.110 und 143.39.213.110 und dem Elfin
+EE11C.
 
 ### New
 
 - **Change the connection without removing the integration:**
-  *Reconfigure* on the integration changes IP address, port and Modbus
-  unit ID. The connection is checked first, and the same Jupiter has to
-  answer (MAC address). Entities, history and options are kept.
+  *Reconfigure* changes IP address, port and Modbus unit ID. The
+  connection is checked first, and the same Jupiter has to answer (MAC
+  address). Entities, history and options are kept. Because the Elfin
+  accepts only one connection, the running poll hands it over for the
+  test; the entry is reloaded once, and only if something changed.
+- **Full scan (`marstek_jupiter.full_scan`).** Reads every address of a
+  range on its own and so also finds single registers between dead
+  neighbours. Runs in the background next to the regular polling (about
+  nine hours for the whole address space), posts its progress as a
+  notification every five minutes and writes each address to
+  `config/marstek_jupiter/vollsuche_<label>.jsonl` at once; the same call
+  with the same label resumes. `marstek_jupiter.full_scan_stop` stops it.
+  Fires `marstek_jupiter_full_scan` with a summary when done. On the
+  device it found the same 65 registers as the external scan of
+  30.09.2026.
+
+### Fixed
+
+- **Swapped responses from the Elfin are discarded.** Now and then the
+  Elfin hands a late answer from the RS485 bus to the next request. Blocks
+  of the same length are then swapped, and neither transaction ID nor
+  length shows it – on 13.12.2026 state of charge 0 %, battery 48.8 V and
+  PV4 407 W at 0 V for one poll. A response now has to be consistent: PV
+  power at most voltage × current per input, battery voltage matching 16
+  cells (±2.0 V), every value within its limits. Otherwise the whole
+  response is discarded and the last good values stay.
+- **Responses made of zeros only are discarded** if their block holds a
+  value that can never be 0 (battery or cell voltage). Before, 0 % state
+  of charge and 0.0 °C got through for one poll.
+- **Device off at startup:** one log line instead of a traceback, and one
+  connection attempt per round instead of three per block – the setup no
+  longer hangs for over a minute.
+- **README:** Modbus exceptions 2 and 3 were described the wrong way
+  round. Measured: 2 = the start address does not exist; 3 = more than 8
+  registers or a request running past the end of a range. The
+  `read_register` action gives the matching hint for each code.
 
 ### Changed
 
-- **Error messages translated.** Messages of the actions and of the setup
-  come from the translation files, in English and German.
-- **Device unreachable at startup** is reported as "not reachable" with
-  the address; newer Home Assistant versions log it at info level instead
-  of as an error.
-- **Icons** of the error text sensor and both actions are in `icons.json`.
-- **README:** new sections *Use cases*, *Supported devices* (tested with
-  the Elfin EE11C) and *Known limitations*; how to change the connection.
-- **Quality scale:** self-assessment raised to Gold.
+- **Log when a register block fails and recovers:** one warning, one info
+  line on recovery. A Modbus exception is logged once per code instead of
+  on every poll.
+- **Error code 426 is shown as "Netz getrennt" (grid disconnected).** Not
+  in the manual; observed twice on 13.12.2026 right after the grid plug
+  was pulled.
+- **Error messages and action fields translated** (English and German);
+  icons for the error text sensor and all actions.
+- **Register dump:** the areas `0x1100`–`0x1105` and `0x1200`–`0x1205` are
+  labelled as MAC address and communication module.
+- **`PARALLEL_UPDATES = 0`** for sensors and binary sensors.
+- **Strict typing:** the code passes `mypy --strict` against Home
+  Assistant 2026.12; a CI job checks it on every change.
+- **Tests:** coverage up from 78 % to 99 % (181 tests against a Modbus
+  simulator).
+- **README:** new sections *Use cases*, *Supported devices*, *Changing the
+  connection*, full scan, consistency check; registers `0x0026`–`0x002A`
+  documented.
 
 ### Neu
 
 - **Verbindung ändern, ohne die Integration zu entfernen:** *Neu
-  konfigurieren* an der Integration ändert IP-Adresse, Port und
-  Modbus-Adresse. Die Verbindung wird vorher geprüft, und es muss derselbe
-  Jupiter antworten (MAC-Adresse). Entitäten, Verlauf und Einstellungen
-  bleiben erhalten.
-
-### Geändert
-
-- **Fehlermeldungen übersetzt.** Meldungen der Dienste und der Einrichtung
-  kommen aus den Übersetzungsdateien, auf Deutsch und Englisch.
-- **Gerät beim Start nicht erreichbar** wird als „nicht erreichbar“ mit
-  Adresse gemeldet; neuere Home-Assistant-Versionen protokollieren das auf
-  Info-Stufe statt als Fehler.
-- **Symbole** des Fehlertext-Sensors und beider Dienste stehen in
-  `icons.json`.
-- **README:** neue Abschnitte *Wofür*, *Unterstützte Geräte* (getestet
-  mit dem Elfin EE11C) und *Bekannte Einschränkungen*; wie man die
-  Verbindung ändert.
-- **Quality Scale:** Selbsteinschätzung auf Gold angehoben.
-
-## 1.4.0b2
-
-Test version, not released. Found while testing 1.4.0b1 with the Elfin
-switched off.
-
-Testversion, nicht veröffentlicht. Gefunden beim Test von 1.4.0b1 mit
-ausgeschaltetem Elfin.
-
-### Fixed
-
-- **Device off at startup: one log line instead of a traceback.** If no
-  block had ever been read, the coordinator passed the Modbus error on
-  unchanged, and Home Assistant logged it as "Unexpected error" with a
-  full traceback. It now raises `UpdateFailed`, which Home Assistant logs
-  as a single line before retrying the setup.
-- **Unreachable device: one connection attempt per round.** When the
-  connection could not be opened, every block of the round tried again on
-  its own, three times each. With the Elfin off, one round took over a
-  minute and the setup hung in "initializing" just as long. The remaining
-  blocks now count as failed without a new attempt.
+  konfigurieren* ändert IP-Adresse, Port und Modbus-Adresse. Die
+  Verbindung wird vorher geprüft, und es muss derselbe Jupiter antworten
+  (MAC-Adresse). Entitäten, Verlauf und Einstellungen bleiben erhalten.
+  Weil der Elfin nur eine Verbindung annimmt, gibt die laufende Abfrage
+  sie für den Test frei; neu geladen wird einmal und nur bei einer
+  Änderung.
+- **Vollsuche (`marstek_jupiter.full_scan`).** Fragt jede Adresse eines
+  Bereichs einzeln ab und findet so auch einzelne Register zwischen toten
+  Nachbarn. Läuft im Hintergrund neben der normalen Abfrage (rund neun
+  Stunden für den ganzen Adressraum), meldet den Stand alle fünf Minuten
+  als Benachrichtigung und schreibt jede Adresse sofort nach
+  `config/marstek_jupiter/vollsuche_<label>.jsonl`; derselbe Aufruf mit
+  derselben Bezeichnung setzt fort. `marstek_jupiter.full_scan_stop` hält
+  sie an. Am Ende kommt das Ereignis `marstek_jupiter_full_scan` mit einer
+  Zusammenfassung. Am Gerät fand sie dieselben 65 Register wie die externe
+  Suche vom 30.09.2026.
 
 ### Behoben
 
-- **Gerät beim Start aus: eine Protokollzeile statt Traceback.** Wurde
-  noch nie ein Block gelesen, gab der Coordinator den Modbus-Fehler
-  unverändert weiter, und Home Assistant protokollierte ihn als
-  „Unexpected error“ mit vollem Traceback. Jetzt kommt `UpdateFailed`,
-  das Home Assistant als eine Zeile protokolliert, bevor es die
-  Einrichtung erneut versucht.
-- **Gerät nicht erreichbar: ein Verbindungsversuch je Runde.** Kam keine
-  Verbindung zustande, versuchte es jeder Block der Runde noch einmal
-  selbst, jeweils dreimal. Bei ausgeschaltetem Elfin dauerte eine Runde
-  über eine Minute, und die Einrichtung hing genauso lange auf
-  „Initialisierung“. Die restlichen Blöcke zählen jetzt ohne neuen Versuch
-  als Fehlversuch.
-
-## 1.4.0b1
-
-Test version, not released. All Silver rules of the Home Assistant
-Integration Quality Scale are now met.
-
-Testversion, nicht veröffentlicht. Alle Silber-Regeln der Home Assistant
-Integration Quality Scale sind erfüllt.
-
-### Changed
-
-- **Log when a register block fails and recovers.** One warning when the
-  entities of a block become unavailable, one info line when the block is
-  read again. A Modbus exception (register map does not match the
-  firmware) was logged on every poll; it is now logged once per code.
-- **`PARALLEL_UPDATES = 0`** for sensors and binary sensors: all values
-  come from the coordinator.
-- **Tests:** coverage up from 78 % to 98 %. Setup, unload, removal, both
-  actions and the polling logic now run against the Modbus simulator.
-- **Quality scale:** self-assessment raised to Silver.
+- **Vertauschte Antworten des Elfin werden verworfen.** Gelegentlich
+  ordnet der Elfin eine verspätete Antwort vom RS485-Bus der nächsten
+  Anfrage zu. Gleich lange Blöcke sind dann vertauscht, ohne dass
+  Transaktionsnummer oder Länge es verraten – am 13.12.2026 Ladezustand
+  0 %, Batterie 48,8 V und PV4 407 W bei 0 V für eine Abfrage. Eine
+  Antwort muss jetzt stimmig sein: PV-Leistung höchstens Spannung × Strom
+  je Eingang, Batteriespannung passend zu 16 Zellen (±2,0 V), jeder Wert
+  in seinem Bereich. Sonst wird die ganze Antwort verworfen, die letzten
+  guten Werte bleiben.
+- **Antworten nur aus Nullen werden verworfen**, wenn ihr Block einen
+  Wert enthält, der nie 0 sein kann (Batterie- oder Zellspannung). Bisher
+  kamen 0 % Ladezustand und 0,0 °C für eine Abfrage durch.
+- **Gerät beim Start aus:** eine Protokollzeile statt Traceback, und ein
+  Verbindungsversuch je Runde statt drei je Block – die Einrichtung hängt
+  nicht mehr über eine Minute.
+- **README:** Modbus-Exception 2 und 3 waren vertauscht beschrieben.
+  Gemessen: 2 = die Startadresse gibt es nicht; 3 = mehr als 8 Register
+  oder eine Anfrage über das Ende eines Bereichs hinaus. Der Dienst
+  `read_register` gibt zu jedem Code den passenden Hinweis.
 
 ### Geändert
 
-- **Protokoll bei Ausfall und Rückkehr eines Registerblocks.** Eine
-  Warnung, wenn die Entitäten eines Blocks nicht verfügbar werden, eine
-  Info-Zeile, wenn der Block wieder gelesen wird. Eine Modbus-Exception
-  (Registerkarte passt nicht zur Firmware) stand bisher bei jeder Abfrage
-  im Protokoll; jetzt einmal je Code.
-- **`PARALLEL_UPDATES = 0`** für Sensoren und Binärsensoren: alle Werte
-  kommen aus dem Coordinator.
-- **Tests:** Abdeckung von 78 % auf 98 %. Einrichten, Entladen,
-  Entfernen, beide Dienste und die Abfragelogik laufen jetzt gegen den
-  Modbus-Simulator.
-- **Quality Scale:** Selbsteinschätzung auf Silber angehoben.
+- **Protokoll bei Ausfall und Rückkehr eines Registerblocks:** eine
+  Warnung, bei Rückkehr eine Info-Zeile. Eine Modbus-Exception steht
+  einmal je Code im Protokoll statt bei jeder Abfrage.
+- **Fehlercode 426 heißt „Netz getrennt“.** Steht nicht im Handbuch; am
+  13.12.2026 zweimal direkt nach dem Ziehen des Netzsteckers beobachtet.
+- **Fehlermeldungen und Felder der Dienste übersetzt** (Deutsch und
+  Englisch); Symbole für den Fehlertext-Sensor und alle Dienste.
+- **Registerabzug:** Die Bereiche `0x1100`–`0x1105` und `0x1200`–`0x1205`
+  heißen MAC-Adresse und Kommunikationsmodul.
+- **`PARALLEL_UPDATES = 0`** für Sensoren und Binärsensoren.
+- **Strenge Typprüfung:** der Code besteht `mypy --strict` gegen Home
+  Assistant 2026.12; ein CI-Job prüft das bei jeder Änderung.
+- **Tests:** Abdeckung von 78 % auf 99 % (181 Tests gegen einen
+  Modbus-Simulator).
+- **README:** neue Abschnitte *Wofür*, *Unterstützte Geräte*, *Verbindung
+  ändern*, Vollsuche, Stimmigkeitsprüfung; Register `0x0026`–`0x002A`
+  beschrieben.
+
+---
 
 ## 1.3.0
 

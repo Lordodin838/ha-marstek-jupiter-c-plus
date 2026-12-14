@@ -346,8 +346,9 @@ die Vollsuche.
 <summary><b><code>marstek_jupiter.full_scan</code> – Vollsuche</b></summary>
 
 Fragt jede Adresse einzeln ab und findet so auch ein Register zwischen
-toten Nachbarn. Der ganze Adressraum dauert gut sechs Stunden (eine
-nicht vorhandene Adresse kostet rund 0,2 s). Die Suche läuft im
+toten Nachbarn. Der ganze Adressraum dauert rund neun Stunden (etwa
+zwei Adressen pro Sekunde – eine nicht vorhandene Adresse kostet rund
+0,2 s, dazwischen kommt die laufende Abfrage dran). Die Suche läuft im
 Hintergrund, die Abfrage der Integration läuft weiter.
 
 ```yaml

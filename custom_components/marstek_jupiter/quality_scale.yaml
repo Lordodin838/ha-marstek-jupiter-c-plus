@@ -81,7 +81,7 @@ rules:
   test-coverage:
     status: done
     comment: |
-      About 98 %. Setup, unload, the actions and the coordinator run
+      About 99 %. Setup, unload, the actions and the coordinator run
       against a Modbus simulator over real TCP.
 
   # Gold

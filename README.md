@@ -342,8 +342,9 @@ what the full scan is for.
 <summary><b><code>marstek_jupiter.full_scan</code> – full scan</b></summary>
 
 Reads every address on its own, so it also finds a register between dead
-neighbours. The whole address space takes a little over six hours (an
-address that does not exist costs about 0.2 s). The scan runs in the
+neighbours. The whole address space takes about nine hours (about two
+addresses per second – an address that does not exist costs about 0.2 s,
+and the running poll gets its turn in between). The scan runs in the
 background; the integration keeps polling.
 
 ```yaml

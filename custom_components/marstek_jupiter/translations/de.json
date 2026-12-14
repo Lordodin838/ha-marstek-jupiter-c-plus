@@ -59,12 +59,16 @@
         "sweep": {
           "name": "Grobsuche",
           "description": "Tastet zusätzlich den gesamten Adressraum ab. Dauert deutlich länger und findet Blöcke, keine einzelnen Register zwischen toten Nachbarn."
+        },
+        "entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Jupiter C+ eingerichtet sind. Leer lassen, dann wird die einzige Instanz verwendet."
         }
       }
     },
     "full_scan": {
       "name": "Vollsuche",
-      "description": "Fragt jede Adresse des gewählten Bereichs einzeln ab und findet so auch einzelne Register zwischen toten Nachbarn. Der ganze Adressraum dauert gut sechs Stunden und läuft im Hintergrund; der Stand erscheint alle fünf Minuten als Benachrichtigung. Derselbe Aufruf mit derselben Bezeichnung setzt eine angehaltene Suche fort. Für 0x0026-0x0029 muss der Modbus-Timeout des Gateways fest auf mindestens 4500 ms stehen.",
+      "description": "Fragt jede Adresse des gewählten Bereichs einzeln ab und findet so auch einzelne Register zwischen toten Nachbarn. Der ganze Adressraum dauert rund neun Stunden und läuft im Hintergrund; der Stand erscheint alle fünf Minuten als Benachrichtigung. Derselbe Aufruf mit derselben Bezeichnung setzt eine angehaltene Suche fort. Für 0x0026-0x0029 muss der Modbus-Timeout des Gateways fest auf mindestens 4500 ms stehen.",
       "fields": {
         "label": {
           "name": "Bezeichnung",
@@ -85,12 +89,22 @@
         "delay": {
           "name": "Pause",
           "description": "Sekunden zwischen zwei Adressen. Lässt der laufenden Abfrage Luft."
+        },
+        "entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Jupiter C+ eingerichtet sind. Leer lassen, dann wird die einzige Instanz verwendet."
         }
       }
     },
     "full_scan_stop": {
       "name": "Vollsuche anhalten",
-      "description": "Hält eine laufende Vollsuche an. Der Stand bleibt gespeichert; die Vollsuche mit derselben Bezeichnung setzt dort fort."
+      "description": "Hält eine laufende Vollsuche an. Der Stand bleibt gespeichert; die Vollsuche mit derselben Bezeichnung setzt dort fort.",
+      "fields": {
+        "entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Jupiter C+ eingerichtet sind. Leer lassen, dann wird die einzige Instanz verwendet."
+        }
+      }
     },
     "read_register": {
       "name": "Register lesen",
@@ -107,6 +121,10 @@
         "data_type": {
           "name": "Datentyp",
           "description": "Wie die Rohwerte gedeutet werden."
+        },
+        "entry_id": {
+          "name": "Eintrag",
+          "description": "Nur nötig, wenn mehrere Jupiter C+ eingerichtet sind. Leer lassen, dann wird die einzige Instanz verwendet."
         }
       }
     }

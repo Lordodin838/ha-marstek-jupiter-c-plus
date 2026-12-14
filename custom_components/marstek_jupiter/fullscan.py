@@ -7,8 +7,9 @@ kann das ausdruecklich nicht.
 
 Kosten am echten Geraet (30.09.2026, Elfin EE11 fest auf 5000 ms): eine
 nicht vorhandene Adresse antwortet in rund 0,2 s mit Exception 2, das
-ganze Feld dauert gut sechs Stunden. Die Abfrage der Integration laeuft
-dabei weiter; beide teilen sich Verbindung und Lock.
+ganze Feld dauert als externes Skript gut sechs Stunden, in Home
+Assistant rund neun (14.12.2026: etwa 2 Adressen/s, weil die laufende
+Abfrage dazwischen drankommt). Beide teilen sich Verbindung und Lock.
 
 Ablauf je Adresse:
   * Wert             -> Register gefunden

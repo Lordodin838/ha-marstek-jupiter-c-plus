@@ -230,7 +230,7 @@ SERVICES = {
             "description": (
                 "Fragt jede Adresse des gewählten Bereichs einzeln ab und findet "
                 "so auch einzelne Register zwischen toten Nachbarn. Der ganze "
-                "Adressraum dauert gut sechs Stunden und läuft im Hintergrund; "
+                "Adressraum dauert rund neun Stunden und läuft im Hintergrund; "
                 "der Stand erscheint alle fünf Minuten als Benachrichtigung. "
                 "Derselbe Aufruf mit derselben Bezeichnung setzt eine "
                 "angehaltene Suche fort. Für 0x0026-0x0029 muss der Modbus-"
@@ -299,7 +299,7 @@ SERVICES = {
             "description": (
                 "Reads every address of the chosen range on its own, so it also "
                 "finds single registers between dead neighbours. The whole "
-                "address space takes a little over six hours and runs in the "
+                "address space takes about nine hours and runs in the "
                 "background; progress is posted as a notification every five "
                 "minutes. The same call with the same label resumes a stopped "
                 "scan. For 0x0026-0x0029 the gateway's Modbus timeout must be "
@@ -343,6 +343,29 @@ SERVICES = {
         },
     },
 }
+
+
+# Alle Dienste haben das Feld entry_id (services.yaml). Bis 2.0.0b7 fehlte
+# es in den Uebersetzungen, in der Oberflaeche stand es dann englisch.
+ENTRY_ID_FIELD = {
+    "de": {
+        "name": "Eintrag",
+        "description": (
+            "Nur nötig, wenn mehrere Jupiter C+ eingerichtet sind. Leer lassen, "
+            "dann wird die einzige Instanz verwendet."
+        ),
+    },
+    "en": {
+        "name": "Entry ID",
+        "description": (
+            "Only needed when multiple Jupiter C+ instances are configured. "
+            "Leave empty to use the single instance automatically."
+        ),
+    },
+}
+for _lang, _services in SERVICES.items():
+    for _service in _services.values():
+        _service.setdefault("fields", {})["entry_id"] = ENTRY_ID_FIELD[_lang]
 
 
 ISSUES = {

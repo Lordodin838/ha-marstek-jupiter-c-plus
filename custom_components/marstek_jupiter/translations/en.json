@@ -59,12 +59,16 @@
         "sweep": {
           "name": "Coarse sweep",
           "description": "Also probes the whole address space. Takes much longer and finds blocks, not single registers between dead neighbours."
+        },
+        "entry_id": {
+          "name": "Entry ID",
+          "description": "Only needed when multiple Jupiter C+ instances are configured. Leave empty to use the single instance automatically."
         }
       }
     },
     "full_scan": {
       "name": "Full scan",
-      "description": "Reads every address of the chosen range on its own, so it also finds single registers between dead neighbours. The whole address space takes a little over six hours and runs in the background; progress is posted as a notification every five minutes. The same call with the same label resumes a stopped scan. For 0x0026-0x0029 the gateway's Modbus timeout must be fixed at 4500 ms or more.",
+      "description": "Reads every address of the chosen range on its own, so it also finds single registers between dead neighbours. The whole address space takes about nine hours and runs in the background; progress is posted as a notification every five minutes. The same call with the same label resumes a stopped scan. For 0x0026-0x0029 the gateway's Modbus timeout must be fixed at 4500 ms or more.",
       "fields": {
         "label": {
           "name": "Label",
@@ -85,12 +89,22 @@
         "delay": {
           "name": "Pause",
           "description": "Seconds between two addresses. Leaves room for the running poll."
+        },
+        "entry_id": {
+          "name": "Entry ID",
+          "description": "Only needed when multiple Jupiter C+ instances are configured. Leave empty to use the single instance automatically."
         }
       }
     },
     "full_scan_stop": {
       "name": "Stop full scan",
-      "description": "Stops a running full scan. Progress is kept; the full scan with the same label resumes from there."
+      "description": "Stops a running full scan. Progress is kept; the full scan with the same label resumes from there.",
+      "fields": {
+        "entry_id": {
+          "name": "Entry ID",
+          "description": "Only needed when multiple Jupiter C+ instances are configured. Leave empty to use the single instance automatically."
+        }
+      }
     },
     "read_register": {
       "name": "Read register",
@@ -107,6 +121,10 @@
         "data_type": {
           "name": "Data type",
           "description": "How to interpret the raw words."
+        },
+        "entry_id": {
+          "name": "Entry ID",
+          "description": "Only needed when multiple Jupiter C+ instances are configured. Leave empty to use the single instance automatically."
         }
       }
     }
