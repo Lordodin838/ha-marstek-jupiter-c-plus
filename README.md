@@ -41,11 +41,20 @@
 
 ## What you need
 
-| | |
+1. **Marstek Jupiter C+** – tested with the Jupiter C 800 W
+2. **Elfin EE11C** (LAN) or **EW11** (Wi-Fi) on the RS485 port of the Jupiter
+3. **Home Assistant 2024.11** or newer
+
+| Device | Status |
 |---|---|
-| **Storage** | Marstek Jupiter C 800 W – tested with firmware 143.39.213.110 and 142.37.213.110. Other Jupiter C and Jupiter E models are recognised but not tested. |
-| **Converter** | Elfin EE11C (LAN, tested) or EW11 (Wi-Fi) on the RS485 port of the Jupiter |
-| **Home Assistant** | 2024.11 or newer |
+| Jupiter C 800 W | ✅ tested, firmware 143.39.213.110 and 142.37.213.110 |
+| Jupiter C 600 / 1000 W, Jupiter E 600 / 800 / 1000 W | ☑️ recognised, not tested |
+| Elfin EE11C (LAN) | ✅ tested |
+| Elfin EW11 (Wi-Fi) | ☑️ same function, not tested |
+| Venus and other Marstek storage | ❌ not supported (different register map) |
+
+> ⚠️ The Elfin accepts **only one connection**. Don't run a second program
+> or a second Modbus package on the same converter.
 
 <details>
 <summary><b>Elfin settings</b></summary>
@@ -58,14 +67,9 @@
 | CLI | Disabled |
 | Network | TCP Server, port 502, route UART |
 
-The Elfin accepts **only one connection**. Don't run a second program or
-a second Modbus package on the same converter – the responses would get
-mixed up.
-
 </details>
 
-Venus and other Marstek storage systems use a different register map and
-are not supported. Reports on other Jupiter models are welcome as an
+Reports on other Jupiter models are welcome as an
 [issue](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/issues).
 
 ---

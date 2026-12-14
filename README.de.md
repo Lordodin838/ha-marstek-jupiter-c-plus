@@ -41,11 +41,20 @@
 
 ## Was du brauchst
 
-| | |
+1. **Marstek Jupiter C+** – getestet mit dem Jupiter C 800 W
+2. **Elfin EE11C** (LAN) oder **EW11** (WLAN) am RS485-Anschluss des Jupiter
+3. **Home Assistant 2024.11** oder neuer
+
+| Gerät | Stand |
 |---|---|
-| **Speicher** | Marstek Jupiter C 800 W – getestet mit Firmware 143.39.213.110 und 142.37.213.110. Andere Jupiter-C- und Jupiter-E-Modelle werden erkannt, sind aber nicht getestet. |
-| **Umsetzer** | Elfin EE11C (LAN, getestet) oder EW11 (WLAN) am RS485-Anschluss des Jupiter |
-| **Home Assistant** | 2024.11 oder neuer |
+| Jupiter C 800 W | ✅ getestet, Firmware 143.39.213.110 und 142.37.213.110 |
+| Jupiter C 600 / 1000 W, Jupiter E 600 / 800 / 1000 W | ☑️ wird erkannt, nicht getestet |
+| Elfin EE11C (LAN) | ✅ getestet |
+| Elfin EW11 (WLAN) | ☑️ gleiche Funktion, nicht getestet |
+| Venus und andere Marstek-Speicher | ❌ nicht unterstützt (andere Registerkarte) |
+
+> ⚠️ Der Elfin nimmt **nur eine Verbindung** an. Kein zweites Programm und
+> kein zweites Modbus-Paket am selben Umsetzer betreiben.
 
 <details>
 <summary><b>Einstellungen des Elfin</b></summary>
@@ -58,15 +67,10 @@
 | CLI | Disabled |
 | Netzwerk | TCP Server, Port 502, Route UART |
 
-Der Elfin nimmt **nur eine Verbindung** an. Kein zweites Programm und kein
-zweites Modbus-Paket am selben Umsetzer betreiben – sonst geraten die
-Antworten durcheinander.
-
 </details>
 
-Venus und andere Marstek-Speicher haben eine andere Registerkarte und
-werden nicht unterstützt. Rückmeldungen zu anderen Jupiter-Modellen gern
-als [Issue](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/issues).
+Rückmeldungen zu anderen Jupiter-Modellen gern als
+[Issue](https://github.com/Lordodin838/ha-marstek-jupiter-c-plus/issues).
 
 ---
 
