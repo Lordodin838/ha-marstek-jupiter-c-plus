@@ -47,7 +47,7 @@
 
 | Device | Status |
 |---|---|
-| Jupiter C 800 W | ✅ tested, firmware 143.39.213.110 and 142.37.213.110 |
+| Jupiter C 800 W | ✅ tested with firmware<br>143.39.213.110<br>142.37.213.110 |
 | Jupiter C 600 / 1000 W, Jupiter E 600 / 800 / 1000 W | ☑️ recognised, not tested |
 | Elfin EE11C (LAN) | ✅ tested |
 | Elfin EW11 (Wi-Fi) | ☑️ same function, not tested |
