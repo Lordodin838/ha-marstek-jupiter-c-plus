@@ -66,6 +66,7 @@ class FakeConfigEntries:
 
 class FakeHass:
     def __init__(self):
+        self.data: dict = {}
         self.entities: list = []
         self.config_entries = FakeConfigEntries(self)
         self.fired: list = []

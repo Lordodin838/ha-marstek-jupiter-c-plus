@@ -1,5 +1,43 @@
 # Changelog
 
+## 2.0.0b7
+
+Test version, not released.
+
+Testversion, nicht veröffentlicht.
+
+### Added
+
+- **Full scan (`marstek_jupiter.full_scan`).** Reads every address of the
+  chosen range on its own and so also finds single registers between dead
+  neighbours, which the coarse sweep of the register dump cannot. Runs in
+  the background next to the regular polling (about six hours for the
+  whole address space), posts its progress as a notification every five
+  minutes and writes each address to
+  `config/marstek_jupiter/vollsuche_<label>.jsonl` at once. The same call
+  with the same label resumes after a restart or after
+  `marstek_jupiter.full_scan_stop`. Silent addresses are asked again after
+  a pause; a clear answer then counts as a dropout. Fires
+  `marstek_jupiter_full_scan` with the summary when done. Ported from the
+  `vollsuche.py` tool of the documentation repository, which mapped the
+  device on 30.09.2026.
+
+### Neu
+
+- **Vollsuche (`marstek_jupiter.full_scan`).** Fragt jede Adresse des
+  gewählten Bereichs einzeln ab und findet so auch einzelne Register
+  zwischen toten Nachbarn, was die Grobsuche des Registerabzugs nicht
+  kann. Läuft im Hintergrund neben der normalen Abfrage (gut sechs
+  Stunden für den ganzen Adressraum), meldet den Stand alle fünf Minuten
+  als Benachrichtigung und schreibt jede Adresse sofort nach
+  `config/marstek_jupiter/vollsuche_<label>.jsonl`. Derselbe Aufruf mit
+  derselben Bezeichnung setzt nach einem Neustart oder nach
+  `marstek_jupiter.full_scan_stop` fort. Stumme Adressen werden nach einer
+  Pause noch einmal gefragt; eine eindeutige Antwort zählt dann als
+  Aussetzer. Am Ende kommt das Ereignis `marstek_jupiter_full_scan` mit
+  der Zusammenfassung. Übernommen aus dem Werkzeug `vollsuche.py` des
+  Doku-Repositories, mit dem das Gerät am 30.09.2026 vermessen wurde.
+
 ## 2.0.0b6
 
 Test version, not released. Found in the check of 2.0.0b5 on 13.12.2026.

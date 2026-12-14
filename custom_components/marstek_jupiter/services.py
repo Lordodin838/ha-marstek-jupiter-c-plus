@@ -1,4 +1,4 @@
-"""Dienste: Registerabzug und Einzelabfrage.
+"""Dienste: Registerabzug, Vollsuche und Einzelabfrage.
 
 Beides laeuft ueber denselben Client wie die laufende Abfrage. Damit ist
 das alte Problem erledigt, dass ein externes Scan-Skript und Home
@@ -8,9 +8,11 @@ die Antworten vertauschen: es gibt nur noch eine Verbindung und ein Lock.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -24,12 +26,16 @@ from homeassistant.util import slugify
 
 from .const import (
     DOMAIN,
+    EVENT_FULL_SCAN,
     EVENT_REGISTER_DUMP,
+    SERVICE_FULL_SCAN,
+    SERVICE_FULL_SCAN_STOP,
     SERVICE_READ_REGISTER,
     SERVICE_REGISTER_DUMP,
     ha_schema,
 )
 from .coordinator import JupiterConfigEntry
+from .fullscan import FullScan, Progress, ScanAborted, summarize
 from .modbus import (
     MAX_REGISTERS,
     JupiterModbusClient,
@@ -65,6 +71,37 @@ SCHEMA_DUMP = vol.Schema(
     }
 )
 
+SCHEMA_FULL_SCAN = vol.Schema(
+    {
+        vol.Optional("label", default="vollsuche"): cv.string,
+        vol.Optional("start", default=0x0000): vol.All(
+            vol.Coerce(int), vol.Range(0, 0xFFFF)
+        ),
+        vol.Optional("end", default=0xFFFF): vol.All(
+            vol.Coerce(int), vol.Range(0, 0xFFFF)
+        ),
+        vol.Optional("restart", default=False): cv.boolean,
+        vol.Optional("delay", default=0.1): vol.All(
+            vol.Coerce(float), vol.Range(0.0, 5.0)
+        ),
+        vol.Optional("entry_id"): cv.string,
+    }
+)
+
+SCHEMA_FULL_SCAN_STOP = vol.Schema({vol.Optional("entry_id"): cv.string})
+
+# Laufende Vollsuchen, je Eintrag hoechstens eine.
+DATA_FULL_SCANS = f"{DOMAIN}_full_scans"
+NOTIFICATION_ID = f"{DOMAIN}_full_scan"
+
+
+@dataclass
+class _RunningScan:
+    task: asyncio.Task[None]
+    scan: FullScan
+    label: str
+
+
 SCHEMA_READ = vol.Schema(
     {
         vol.Required("address"): vol.All(vol.Coerce(int), vol.Range(0, 0xFFFF)),
@@ -82,7 +119,12 @@ SCHEMA_READ = vol.Schema(
 def _client_for_entry(
     hass: HomeAssistant, entry_id: str | None = None
 ) -> JupiterModbusClient:
-    """Gibt den Modbus-Client der angeforderten (oder einzigen) Instanz zurueck.
+    """Gibt den Modbus-Client der angeforderten (oder einzigen) Instanz zurueck."""
+    return _entry_for(hass, entry_id).runtime_data.coordinator.client
+
+
+def _entry_for(hass: HomeAssistant, entry_id: str | None = None) -> JupiterConfigEntry:
+    """Gibt den angeforderten (oder einzigen) geladenen Eintrag zurueck.
 
     Bei mehreren konfigurierten Jupiter-Instanzen muss ``entry_id`` angegeben
     werden. Ist nur eine vorhanden, wird sie ohne Angabe verwendet.
@@ -107,7 +149,7 @@ def _client_for_entry(
                 translation_key="unknown_entry",
                 translation_placeholders={"entry_id": entry_id},
             )
-        return matched[0].runtime_data.coordinator.client
+        return matched[0]
     if len(entries) > 1:
         titles = ", ".join(e.title for e in entries)
         raise ServiceValidationError(
@@ -115,7 +157,51 @@ def _client_for_entry(
             translation_key="multiple_entries",
             translation_placeholders={"titles": titles},
         )
-    return entries[0].runtime_data.coordinator.client
+    return entries[0]
+
+
+def _scans(hass: HomeAssistant) -> dict[str, _RunningScan]:
+    scans: dict[str, _RunningScan] = hass.data.setdefault(DATA_FULL_SCANS, {})
+    return scans
+
+
+def _notify(hass: HomeAssistant, title: str, message: str) -> None:
+    hass.async_create_task(
+        hass.services.async_call(
+            "persistent_notification",
+            "create",
+            {"title": title, "message": message, "notification_id": NOTIFICATION_ID},
+        )
+    )
+
+
+def _progress_text(progress: Progress) -> str:
+    info = progress.as_dict()
+    rest = info["rest_minuten"]
+    eta = "" if rest is None else f", noch etwa {rest // 60} h {rest % 60} min"
+    return (
+        f"{info['erledigt']} von {info['gesamt']} Adressen ({info['prozent']} %)"
+        f"{eta}.\n\nMit Wert: {info['mit_wert']}, auffaellig: {info['auffaellig']}, "
+        f"Aussetzer: {info['aussetzer']}. Aktuell bei {info['aktuell']}."
+    )
+
+
+async def async_stop_full_scan(hass: HomeAssistant, entry_id: str) -> Progress | None:
+    """Bricht eine laufende Vollsuche ab; der Stand bleibt gespeichert.
+
+    Wird auch beim Entladen des Eintrags aufgerufen - vor dem Schliessen
+    der Verbindung, sonst landen die letzten Adressen als "keine Antwort"
+    in der Datei.
+    """
+    running = _scans(hass).pop(entry_id, None)
+    if running is None:
+        return None
+    running.task.cancel()
+    try:
+        await running.task
+    except asyncio.CancelledError:
+        pass
+    return running.scan.progress
 
 
 def async_setup_services(hass: HomeAssistant) -> None:
@@ -170,6 +256,120 @@ def async_setup_services(hass: HomeAssistant) -> None:
         _LOGGER.info("Registerabzug geschrieben: %s", path)
         return {"path": path, "summary": result["summary"]}
 
+    async def _handle_full_scan(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for(hass, call.data.get("entry_id"))
+        client = entry.runtime_data.coordinator.client
+        start, end = call.data["start"], call.data["end"]
+        if start > end:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="full_scan_range",
+                translation_placeholders={"start": f"{start:04X}", "end": f"{end:04X}"},
+            )
+        if entry.entry_id in _scans(hass):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="full_scan_running",
+                translation_placeholders={"label": _scans(hass)[entry.entry_id].label},
+            )
+
+        label = call.data["label"]
+        directory = hass.config.path("marstek_jupiter")
+        path = os.path.join(directory, f"vollsuche_{slugify(label) or 'vollsuche'}.jsonl")
+        if call.data["restart"]:
+            await hass.async_add_executor_job(_set_aside, path)
+
+        async def _read(address: int) -> list[int]:
+            return await client.read_holding(address, 1)
+
+        def _on_progress(progress: Progress) -> None:
+            _notify(hass, f"Jupiter Vollsuche '{label}' laeuft", _progress_text(progress))
+
+        scan = FullScan(
+            _read,
+            hass.async_add_executor_job,
+            path,
+            start,
+            end,
+            delay=call.data["delay"],
+            on_progress=_on_progress,
+        )
+
+        async def _run() -> None:
+            try:
+                done = await scan.run()
+            except asyncio.CancelledError:
+                _notify(
+                    hass,
+                    f"Jupiter Vollsuche '{label}' angehalten",
+                    _progress_text(scan.progress)
+                    + "\n\nDerselbe Aufruf mit derselben Bezeichnung setzt fort.",
+                )
+                raise
+            except ScanAborted as err:
+                _scans(hass).pop(entry.entry_id, None)
+                _LOGGER.warning("Vollsuche '%s' abgebrochen: %s", label, err)
+                _notify(
+                    hass,
+                    f"Jupiter Vollsuche '{label}' abgebrochen",
+                    f"{err}. {_progress_text(scan.progress)}\n\n"
+                    "Derselbe Aufruf mit derselben Bezeichnung setzt fort.",
+                )
+                return
+            _scans(hass).pop(entry.entry_id, None)
+            in_range = {a: e for a, e in done.items() if start <= a <= end}
+            text, short = summarize(in_range, label)
+            report = path.removesuffix(".jsonl") + ".txt"
+            await hass.async_add_executor_job(_write_text, report, text)
+            hass.bus.async_fire(
+                EVENT_FULL_SCAN, {"label": label, "path": report, **short}
+            )
+            _LOGGER.info("Vollsuche '%s' fertig: %s", label, report)
+            _notify(
+                hass,
+                f"Jupiter Vollsuche '{label}' fertig",
+                f"{short['mit_wert']} Register mit Wert in "
+                f"{', '.join(short['bereiche']) or 'keinem Bereich'}; "
+                f"auffaellig: {', '.join(short['auffaellig']) or 'keine'}; "
+                f"Aussetzer: {short['aussetzer']}.\n\nBericht: {report}",
+            )
+
+        task = entry.async_create_background_task(
+            hass, _run(), f"{DOMAIN} Vollsuche {label}"
+        )
+        _scans(hass)[entry.entry_id] = _RunningScan(task=task, scan=scan, label=label)
+        _LOGGER.info(
+            "Vollsuche '%s' gestartet: 0x%04X-0x%04X, Datei %s", label, start, end, path
+        )
+        _notify(
+            hass,
+            f"Jupiter Vollsuche '{label}' gestartet",
+            f"0x{start:04X}-0x{end:04X}, {end - start + 1} Adressen. Alle "
+            "fuenf Minuten erscheint hier der Stand.",
+        )
+        return {"status": "gestartet", "path": path, "start": f"0x{start:04X}", "end": f"0x{end:04X}"}
+
+    async def _handle_full_scan_stop(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for(hass, call.data.get("entry_id"))
+        progress = await async_stop_full_scan(hass, entry.entry_id)
+        if progress is None:
+            return {"status": "keine Vollsuche aktiv"}
+        return {"status": "angehalten", **progress.as_dict()}
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_FULL_SCAN,
+        _handle_full_scan,
+        schema=ha_schema(SCHEMA_FULL_SCAN),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_FULL_SCAN_STOP,
+        _handle_full_scan_stop,
+        schema=ha_schema(SCHEMA_FULL_SCAN_STOP),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
     hass.services.async_register(
         DOMAIN,
         SERVICE_READ_REGISTER,
@@ -422,3 +622,16 @@ def _write_report(
         handle.write("\n".join(lines) + "\n")
 
     return f"{base}.json"
+
+
+def _set_aside(path: str) -> None:
+    """Neu anfangen: eine vorhandene Datei umbenennen statt loeschen."""
+    if os.path.exists(path):
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        os.replace(path, path.removesuffix(".jsonl") + f"_alt_{stamp}.jsonl")
+
+
+def _write_text(path: str, text: str) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)

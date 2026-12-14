@@ -280,6 +280,9 @@ def error_text(code: int) -> str:
 SERVICE_REGISTER_DUMP: Final = "register_dump"
 SERVICE_READ_REGISTER: Final = "read_register"
 EVENT_REGISTER_DUMP: Final = f"{DOMAIN}_register_dump"
+SERVICE_FULL_SCAN: Final = "full_scan"
+SERVICE_FULL_SCAN_STOP: Final = "full_scan_stop"
+EVENT_FULL_SCAN: Final = f"{DOMAIN}_full_scan"
 
 
 def ha_schema(schema: vol.Schema) -> Any:

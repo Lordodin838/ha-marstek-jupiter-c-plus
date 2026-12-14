@@ -263,4 +263,6 @@ def test_config_is_ui_only_and_services_register_in_async_setup():
         },
     )()
     assert asyncio.run(integration.async_setup(hass, {})) is True
-    assert set(registered) == {"register_dump", "read_register"}
+    assert set(registered) == {
+        "register_dump", "read_register", "full_scan", "full_scan_stop"
+    }

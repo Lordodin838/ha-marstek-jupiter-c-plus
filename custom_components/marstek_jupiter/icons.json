@@ -12,6 +12,12 @@
     },
     "read_register": {
       "service": "mdi:magnify"
+    },
+    "full_scan": {
+      "service": "mdi:radar"
+    },
+    "full_scan_stop": {
+      "service": "mdi:stop-circle-outline"
     }
   }
 }

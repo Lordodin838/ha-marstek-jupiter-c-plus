@@ -35,7 +35,7 @@ from .const import (
 from .coordinator import JupiterConfigEntry, JupiterCoordinator, JupiterRuntime
 from .errors import ErrorWatcher, issue_id
 from .modbus import JupiterModbusClient
-from .services import async_setup_services
+from .services import async_setup_services, async_stop_full_scan
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -140,6 +140,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: JupiterConfigEntry) -> b
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: JupiterConfigEntry) -> bool:
+    # Eine laufende Vollsuche zuerst anhalten, solange die Verbindung noch
+    # steht; ihr Stand ist dann gespeichert und laesst sich fortsetzen.
+    await async_stop_full_scan(hass, entry.entry_id)
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await entry.runtime_data.coordinator.client.close()

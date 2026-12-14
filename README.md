@@ -309,7 +309,7 @@ address). Entities, history and options are kept.
 
 ## Services
 
-Both actions are available as soon as Home Assistant has started. With
+All actions are available as soon as Home Assistant has started. With
 more than one Jupiter set up, pick the device with the optional
 `entry_id`; with a single one it is used automatically. If no Jupiter is
 loaded, the action stops with an error message.
@@ -333,7 +333,39 @@ collide with it. Every value is read three times; uncertain values are
 marked `NEIN` in the text file.
 
 `sweep: true` additionally probes the whole address space. It finds
-blocks, but not isolated registers between dead neighbours.
+blocks, but not isolated registers between dead neighbours – that is
+what the full scan is for.
+
+</details>
+
+<details>
+<summary><b><code>marstek_jupiter.full_scan</code> – full scan</b></summary>
+
+Reads every address on its own, so it also finds a register between dead
+neighbours. The whole address space takes a little over six hours (an
+address that does not exist costs about 0.2 s). The scan runs in the
+background; the integration keeps polling.
+
+```yaml
+action: marstek_jupiter.full_scan
+data:
+  label: fullscan
+  start: 0
+  end: 65535
+```
+
+- Progress is posted as a notification every five minutes, a summary at
+  the end; plus the event `marstek_jupiter_full_scan`.
+- Every address is written at once to
+  `config/marstek_jupiter/vollsuche_<label>.jsonl`, the report to `….txt`.
+  After a restart or `marstek_jupiter.full_scan_stop`, the same call with
+  the same label resumes there; `restart: true` sets the old file aside
+  and starts over.
+- An address that stays silent is asked a second time after a pause. If
+  that brings a clear answer, it is listed as a dropout, not as a find.
+- **For `0x0026`–`0x0029` the gateway's Modbus timeout must be fixed at
+  4500 ms or more** – they answer only after about 3.6 s. On *Auto* they
+  show up as conspicuous.
 
 </details>
 

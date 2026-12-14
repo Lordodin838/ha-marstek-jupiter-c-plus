@@ -14,12 +14,15 @@ import pytest
 
 import simulator
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from custom_components.marstek_jupiter import services
 from custom_components.marstek_jupiter.const import (
     DOMAIN,
+    EVENT_FULL_SCAN,
     EVENT_REGISTER_DUMP,
+    SERVICE_FULL_SCAN,
+    SERVICE_FULL_SCAN_STOP,
     SERVICE_READ_REGISTER,
     SERVICE_REGISTER_DUMP,
 )
@@ -32,6 +35,10 @@ from custom_components.marstek_jupiter.modbus import (
 class FakeServices:
     def __init__(self):
         self.handlers: dict[str, tuple] = {}
+        self.calls: list = []
+
+    async def async_call(self, domain, service, data):
+        self.calls.append((domain, service, data))
 
     def has_service(self, domain, service):
         return (domain, service) in {(DOMAIN, s) for s in self.handlers}
@@ -42,6 +49,8 @@ class FakeServices:
 
 class FakeHass:
     def __init__(self, client, config_dir):
+        self.data: dict = {}
+        self.tasks: list = []
         self.services = FakeServices()
         self.fired: list = []
         self.bus = type(
@@ -56,12 +65,21 @@ class FakeHass:
         entry.state = ConfigEntryState.LOADED
         coordinator = type("C", (), {"client": client})()
         entry.runtime_data = type("RT", (), {"coordinator": coordinator})()
+        entry.async_create_background_task = (
+            lambda _hass, coro, _name: asyncio.get_running_loop().create_task(coro)
+        )
+        self.entry = entry
         self.config_entries = type(
             "CE", (), {"async_entries": staticmethod(lambda _domain: [entry])}
         )()
 
     async def async_add_executor_job(self, func, *args):
         return func(*args)
+
+    def async_create_task(self, coro):
+        task = asyncio.get_running_loop().create_task(coro)
+        self.tasks.append(task)
+        return task
 
 
 class Call:
@@ -96,7 +114,12 @@ def test_both_services_registered_once(tmp_path):
     first = dict(hass.services.handlers)
     services.async_setup_services(hass)
     assert hass.services.handlers == first
-    assert set(first) == {SERVICE_READ_REGISTER, SERVICE_REGISTER_DUMP}
+    assert set(first) == {
+        SERVICE_READ_REGISTER,
+        SERVICE_REGISTER_DUMP,
+        SERVICE_FULL_SCAN,
+        SERVICE_FULL_SCAN_STOP,
+    }
 
 
 @pytest.mark.parametrize(
@@ -234,5 +257,85 @@ def test_read_register_unknown_start_explains_code_2(tmp_path):
     async def scenario(hass):
         result = await _call(hass, SERVICE_READ_REGISTER, {"address": 0x002B})
         assert result["hint"].startswith("Exception 2")
+
+    _with_simulator(tmp_path, scenario)
+
+
+# ---------------------------------------------------------------------------
+# Vollsuche
+# ---------------------------------------------------------------------------
+
+def test_full_scan_runs_in_background_and_reports(tmp_path):
+    async def scenario(hass):
+        reply = await _call(
+            hass, SERVICE_FULL_SCAN,
+            {"label": "Test Lauf", "start": 0x0020, "end": 0x002C, "delay": 0},
+        )
+        assert reply["status"] == "gestartet"
+        assert reply["path"].endswith("vollsuche_test_lauf.jsonl")
+        running = hass.data[services.DATA_FULL_SCANS]["e1"]
+        await running.task
+        assert "e1" not in hass.data[services.DATA_FULL_SCANS]
+
+        report = reply["path"].removesuffix(".jsonl") + ".txt"
+        text = open(report, encoding="utf-8").read()
+        assert "0x0020-0x002A  (11)" in text
+        event, data = hass.fired[-1]
+        assert event == EVENT_FULL_SCAN
+        assert data["mit_wert"] == 11 and data["auffaellig"] == []
+        await asyncio.gather(*hass.tasks)
+        titles = [c[2]["title"] for c in hass.services.calls]
+        assert any("gestartet" in t for t in titles)
+        assert any("fertig" in t for t in titles)
+
+    _with_simulator(tmp_path, scenario)
+
+
+def test_full_scan_refuses_second_run_and_stops(tmp_path):
+    async def scenario(hass):
+        await _call(
+            hass, SERVICE_FULL_SCAN,
+            {"label": "lang", "start": 0x2000, "end": 0x2FFF, "delay": 0.05},
+        )
+        with pytest.raises(ServiceValidationError):
+            await _call(hass, SERVICE_FULL_SCAN, {"label": "zweiter"})
+        await asyncio.sleep(0.3)
+        stopped = await _call(hass, SERVICE_FULL_SCAN_STOP, {})
+        assert stopped["status"] == "angehalten"
+        assert stopped["erledigt"] >= 1
+        again = await _call(hass, SERVICE_FULL_SCAN_STOP, {})
+        assert again["status"] == "keine Vollsuche aktiv"
+
+        # Fortsetzen: dieselbe Bezeichnung fragt Erledigtes nicht erneut.
+        path = os.path.join(str(tmp_path), "marstek_jupiter", "vollsuche_lang.jsonl")
+        before = len(open(path, encoding="utf-8").read().splitlines())
+        assert before == stopped["erledigt"]
+        await _call(
+            hass, SERVICE_FULL_SCAN,
+            {"label": "lang", "start": 0x2000, "end": 0x2FFF, "delay": 0.05},
+        )
+        await asyncio.sleep(0.2)
+        await services.async_stop_full_scan(hass, "e1")
+        lines = open(path, encoding="utf-8").read().splitlines()
+        addresses = [json.loads(line)["a"] for line in lines]
+        assert len(addresses) == len(set(addresses)) > before
+
+        # Neu beginnen legt die alte Datei beiseite.
+        await _call(
+            hass, SERVICE_FULL_SCAN,
+            {"label": "lang", "start": 0x2000, "end": 0x2001, "restart": True, "delay": 0},
+        )
+        await hass.data[services.DATA_FULL_SCANS]["e1"].task
+        assert len(open(path, encoding="utf-8").read().splitlines()) == 2
+        aside = [f for f in os.listdir(os.path.dirname(path)) if "_alt_" in f]
+        assert len(aside) == 1
+
+    _with_simulator(tmp_path, scenario)
+
+
+def test_full_scan_rejects_reversed_range(tmp_path):
+    async def scenario(hass):
+        with pytest.raises(ServiceValidationError):
+            await _call(hass, SERVICE_FULL_SCAN, {"start": 10, "end": 5})
 
     _with_simulator(tmp_path, scenario)

@@ -225,6 +225,41 @@ SERVICES = {
                 },
             },
         },
+        "full_scan": {
+            "name": "Vollsuche",
+            "description": (
+                "Fragt jede Adresse des gewählten Bereichs einzeln ab und findet "
+                "so auch einzelne Register zwischen toten Nachbarn. Der ganze "
+                "Adressraum dauert gut sechs Stunden und läuft im Hintergrund; "
+                "der Stand erscheint alle fünf Minuten als Benachrichtigung. "
+                "Derselbe Aufruf mit derselben Bezeichnung setzt eine "
+                "angehaltene Suche fort. Für 0x0026-0x0029 muss der Modbus-"
+                "Timeout des Gateways fest auf mindestens 4500 ms stehen."
+            ),
+            "fields": {
+                "label": {
+                    "name": "Bezeichnung",
+                    "description": "Namensteil der Ausgabedatei; gleiche Bezeichnung setzt fort.",
+                },
+                "start": {"name": "Startadresse", "description": "Erste Adresse, Standard 0."},
+                "end": {"name": "Endadresse", "description": "Letzte Adresse, Standard 65535."},
+                "restart": {
+                    "name": "Neu beginnen",
+                    "description": "Eine vorhandene Datei dieser Bezeichnung beiseitelegen und von vorn anfangen.",
+                },
+                "delay": {
+                    "name": "Pause",
+                    "description": "Sekunden zwischen zwei Adressen. Lässt der laufenden Abfrage Luft.",
+                },
+            },
+        },
+        "full_scan_stop": {
+            "name": "Vollsuche anhalten",
+            "description": (
+                "Hält eine laufende Vollsuche an. Der Stand bleibt gespeichert; "
+                "die Vollsuche mit derselben Bezeichnung setzt dort fort."
+            ),
+        },
         "read_register": {
             "name": "Register lesen",
             "description": (
@@ -258,6 +293,41 @@ SERVICES = {
                     ),
                 },
             },
+        },
+        "full_scan": {
+            "name": "Full scan",
+            "description": (
+                "Reads every address of the chosen range on its own, so it also "
+                "finds single registers between dead neighbours. The whole "
+                "address space takes a little over six hours and runs in the "
+                "background; progress is posted as a notification every five "
+                "minutes. The same call with the same label resumes a stopped "
+                "scan. For 0x0026-0x0029 the gateway's Modbus timeout must be "
+                "fixed at 4500 ms or more."
+            ),
+            "fields": {
+                "label": {
+                    "name": "Label",
+                    "description": "Part of the output file name; the same label resumes.",
+                },
+                "start": {"name": "Start address", "description": "First address, default 0."},
+                "end": {"name": "End address", "description": "Last address, default 65535."},
+                "restart": {
+                    "name": "Start over",
+                    "description": "Set an existing file with this label aside and begin from scratch.",
+                },
+                "delay": {
+                    "name": "Pause",
+                    "description": "Seconds between two addresses. Leaves room for the running poll.",
+                },
+            },
+        },
+        "full_scan_stop": {
+            "name": "Stop full scan",
+            "description": (
+                "Stops a running full scan. Progress is kept; the full scan with "
+                "the same label resumes from there."
+            ),
         },
         "read_register": {
             "name": "Read register",
@@ -326,6 +396,12 @@ EXCEPTIONS = {
         "update_failed": {
             "message": "Noch kein Wert gelesen: {error}"
         },
+        "full_scan_running": {
+            "message": "Die Vollsuche '{label}' läuft bereits. Erst anhalten."
+        },
+        "full_scan_range": {
+            "message": "Startadresse 0x{start} liegt hinter der Endadresse 0x{end}."
+        },
     },
     "en": {
         "no_loaded_entry": {"message": "No loaded Jupiter integration found."},
@@ -349,6 +425,12 @@ EXCEPTIONS = {
         },
         "update_failed": {
             "message": "No value read yet: {error}"
+        },
+        "full_scan_running": {
+            "message": "The full scan '{label}' is already running. Stop it first."
+        },
+        "full_scan_range": {
+            "message": "Start address 0x{start} lies after end address 0x{end}."
         },
     },
 }

@@ -62,6 +62,36 @@
         }
       }
     },
+    "full_scan": {
+      "name": "Vollsuche",
+      "description": "Fragt jede Adresse des gewählten Bereichs einzeln ab und findet so auch einzelne Register zwischen toten Nachbarn. Der ganze Adressraum dauert gut sechs Stunden und läuft im Hintergrund; der Stand erscheint alle fünf Minuten als Benachrichtigung. Derselbe Aufruf mit derselben Bezeichnung setzt eine angehaltene Suche fort. Für 0x0026-0x0029 muss der Modbus-Timeout des Gateways fest auf mindestens 4500 ms stehen.",
+      "fields": {
+        "label": {
+          "name": "Bezeichnung",
+          "description": "Namensteil der Ausgabedatei; gleiche Bezeichnung setzt fort."
+        },
+        "start": {
+          "name": "Startadresse",
+          "description": "Erste Adresse, Standard 0."
+        },
+        "end": {
+          "name": "Endadresse",
+          "description": "Letzte Adresse, Standard 65535."
+        },
+        "restart": {
+          "name": "Neu beginnen",
+          "description": "Eine vorhandene Datei dieser Bezeichnung beiseitelegen und von vorn anfangen."
+        },
+        "delay": {
+          "name": "Pause",
+          "description": "Sekunden zwischen zwei Adressen. Lässt der laufenden Abfrage Luft."
+        }
+      }
+    },
+    "full_scan_stop": {
+      "name": "Vollsuche anhalten",
+      "description": "Hält eine laufende Vollsuche an. Der Stand bleibt gespeichert; die Vollsuche mit derselben Bezeichnung setzt dort fort."
+    },
     "read_register": {
       "name": "Register lesen",
       "description": "Liest bis zu 8 Holding-Register. Läuft über dieselbe Verbindung wie die laufende Abfrage, kann sich also nicht mit ihr überschneiden.",
@@ -108,6 +138,12 @@
     },
     "update_failed": {
       "message": "Noch kein Wert gelesen: {error}"
+    },
+    "full_scan_running": {
+      "message": "Die Vollsuche '{label}' läuft bereits. Erst anhalten."
+    },
+    "full_scan_range": {
+      "message": "Startadresse 0x{start} liegt hinter der Endadresse 0x{end}."
     }
   },
   "entity": {

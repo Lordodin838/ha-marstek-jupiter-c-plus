@@ -313,7 +313,7 @@ der MAC-Adresse). Entitäten, Verlauf und Einstellungen bleiben erhalten.
 
 ## Dienste
 
-Beide Dienste stehen bereit, sobald Home Assistant gestartet ist. Bei
+Alle Dienste stehen bereit, sobald Home Assistant gestartet ist. Bei
 mehreren eingerichteten Jupiter wählt das optionale `entry_id` das
 Gerät; bei nur einem wird es automatisch genommen. Ist kein Jupiter
 geladen, bricht der Dienst mit einer Fehlermeldung ab.
@@ -337,7 +337,40 @@ mit ihr nicht überschneiden. Jeder Wert wird dreimal gelesen; unsichere
 Werte stehen mit `NEIN` in der Textdatei.
 
 `sweep: true` tastet zusätzlich den ganzen Adressraum ab. Das findet
-Blöcke, aber keine Einzelgänger zwischen toten Nachbarn.
+Blöcke, aber keine Einzelgänger zwischen toten Nachbarn – dafür gibt es
+die Vollsuche.
+
+</details>
+
+<details>
+<summary><b><code>marstek_jupiter.full_scan</code> – Vollsuche</b></summary>
+
+Fragt jede Adresse einzeln ab und findet so auch ein Register zwischen
+toten Nachbarn. Der ganze Adressraum dauert gut sechs Stunden (eine
+nicht vorhandene Adresse kostet rund 0,2 s). Die Suche läuft im
+Hintergrund, die Abfrage der Integration läuft weiter.
+
+```yaml
+action: marstek_jupiter.full_scan
+data:
+  label: vollsuche
+  start: 0
+  end: 65535
+```
+
+- Alle fünf Minuten erscheint der Stand als Benachrichtigung, am Ende
+  eine Zusammenfassung; dazu das Ereignis `marstek_jupiter_full_scan`.
+- Jede Adresse landet sofort in `config/marstek_jupiter/vollsuche_<label>.jsonl`,
+  der Bericht in `….txt`. Nach einem Neustart oder
+  `marstek_jupiter.full_scan_stop` setzt derselbe Aufruf mit derselben
+  Bezeichnung dort fort; `restart: true` legt die alte Datei beiseite und
+  beginnt neu.
+- Bleibt eine Adresse stumm, wird sie nach einer Pause ein zweites Mal
+  gefragt. Kommt dann eine eindeutige Antwort, steht sie als Aussetzer im
+  Bericht, nicht als Fund.
+- **Für `0x0026`–`0x0029` muss der Modbus-Timeout des Gateways fest auf
+  mindestens 4500 ms stehen** – sie antworten erst nach rund 3,6 s. Auf
+  *Auto* erscheinen sie als auffällig.
 
 </details>
 

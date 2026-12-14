@@ -62,6 +62,36 @@
         }
       }
     },
+    "full_scan": {
+      "name": "Full scan",
+      "description": "Reads every address of the chosen range on its own, so it also finds single registers between dead neighbours. The whole address space takes a little over six hours and runs in the background; progress is posted as a notification every five minutes. The same call with the same label resumes a stopped scan. For 0x0026-0x0029 the gateway's Modbus timeout must be fixed at 4500 ms or more.",
+      "fields": {
+        "label": {
+          "name": "Label",
+          "description": "Part of the output file name; the same label resumes."
+        },
+        "start": {
+          "name": "Start address",
+          "description": "First address, default 0."
+        },
+        "end": {
+          "name": "End address",
+          "description": "Last address, default 65535."
+        },
+        "restart": {
+          "name": "Start over",
+          "description": "Set an existing file with this label aside and begin from scratch."
+        },
+        "delay": {
+          "name": "Pause",
+          "description": "Seconds between two addresses. Leaves room for the running poll."
+        }
+      }
+    },
+    "full_scan_stop": {
+      "name": "Stop full scan",
+      "description": "Stops a running full scan. Progress is kept; the full scan with the same label resumes from there."
+    },
     "read_register": {
       "name": "Read register",
       "description": "Reads up to 8 holding registers over the same connection as the running poll, so the two cannot collide.",
@@ -108,6 +138,12 @@
     },
     "update_failed": {
       "message": "No value read yet: {error}"
+    },
+    "full_scan_running": {
+      "message": "The full scan '{label}' is already running. Stop it first."
+    },
+    "full_scan_range": {
+      "message": "Start address 0x{start} lies after end address 0x{end}."
     }
   },
   "entity": {
