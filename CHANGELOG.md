@@ -72,9 +72,10 @@ EE11C.
   Assistant 2026.12; a CI job checks it on every change.
 - **Tests:** coverage up from 78 % to 99 % (181 tests against a Modbus
   simulator).
-- **README:** new sections *Use cases*, *Supported devices*, *Changing the
-  connection*, full scan, consistency check; registers `0x0026`–`0x002A`
-  documented.
+- **README reorganised:** what you need, installation, entities,
+  options, troubleshooting and limitations first; services, register map,
+  response checks and migration from YAML further down as collapsible
+  sections.
 
 ### Neu
 
@@ -134,9 +135,9 @@ EE11C.
   Assistant 2026.12; ein CI-Job prüft das bei jeder Änderung.
 - **Tests:** Abdeckung von 78 % auf 99 % (181 Tests gegen einen
   Modbus-Simulator).
-- **README:** neue Abschnitte *Wofür*, *Unterstützte Geräte*, *Verbindung
-  ändern*, Vollsuche, Stimmigkeitsprüfung; Register `0x0026`–`0x002A`
-  beschrieben.
+- **README neu gegliedert:** Was du brauchst, Installation, Entitäten,
+  Einstellungen, Fehlersuche und Grenzen zuerst; Dienste, Registerkarte,
+  Prüfung der Antworten und Umstieg von YAML weiter unten zum Aufklappen.
 
 ---
 
