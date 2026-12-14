@@ -67,8 +67,8 @@
       }
     },
     "full_scan": {
-      "name": "Full scan",
-      "description": "Reads every address of the chosen range on its own, so it also finds single registers between dead neighbours. The whole address space takes about nine hours and runs in the background; progress is posted as a notification every five minutes. The same call with the same label resumes a stopped scan. For 0x0026-0x0029 the gateway's Modbus timeout must be fixed at 4500 ms or more.",
+      "name": "Modbus register scan",
+      "description": "Scans the Modbus address space of the Jupiter and shows which holding registers the device answers. Asks every address on its own, so it also finds single registers between unused addresses - useful after a firmware update. The whole address space takes about nine hours and runs in the background; progress is posted as a notification every five minutes. The same call with the same label resumes a stopped scan. For 0x0026-0x0029 the gateway's Modbus timeout must be fixed at 4500 ms or more.",
       "fields": {
         "label": {
           "name": "Label",
@@ -97,8 +97,8 @@
       }
     },
     "full_scan_stop": {
-      "name": "Stop full scan",
-      "description": "Stops a running full scan. Progress is kept; the full scan with the same label resumes from there.",
+      "name": "Stop Modbus register scan",
+      "description": "Stops a running Modbus register scan. Progress is kept; the scan with the same label resumes from there.",
       "fields": {
         "entry_id": {
           "name": "Entry ID",
@@ -158,7 +158,7 @@
       "message": "No value read yet: {error}"
     },
     "full_scan_running": {
-      "message": "The full scan '{label}' is already running. Stop it first."
+      "message": "The Modbus register scan '{label}' is already running. Stop it first."
     },
     "full_scan_range": {
       "message": "Start address 0x{start} lies after end address 0x{end}."

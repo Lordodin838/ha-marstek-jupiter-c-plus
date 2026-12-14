@@ -1,4 +1,4 @@
-"""Dienste: Registerabzug, Vollsuche und Einzelabfrage.
+"""Dienste: Registerabzug, Modbus-Registerscan (Vollsuche) und Einzelabfrage.
 
 Beides laeuft ueber denselben Client wie die laufende Abfrage. Damit ist
 das alte Problem erledigt, dass ein externes Scan-Skript und Home
@@ -73,7 +73,7 @@ SCHEMA_DUMP = vol.Schema(
 
 SCHEMA_FULL_SCAN = vol.Schema(
     {
-        vol.Optional("label", default="vollsuche"): cv.string,
+        vol.Optional("label", default="registerscan"): cv.string,
         vol.Optional("start", default=0x0000): vol.All(
             vol.Coerce(int), vol.Range(0, 0xFFFF)
         ),
@@ -275,7 +275,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
         label = call.data["label"]
         directory = hass.config.path("marstek_jupiter")
-        path = os.path.join(directory, f"vollsuche_{slugify(label) or 'vollsuche'}.jsonl")
+        path = os.path.join(directory, f"registerscan_{slugify(label) or 'registerscan'}.jsonl")
         if call.data["restart"]:
             await hass.async_add_executor_job(_set_aside, path)
 
@@ -283,7 +283,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             return await client.read_holding(address, 1)
 
         def _on_progress(progress: Progress) -> None:
-            _notify(hass, f"Jupiter Vollsuche '{label}' laeuft", _progress_text(progress))
+            _notify(hass, f"Jupiter Modbus-Registerscan '{label}' laeuft", _progress_text(progress))
 
         scan = FullScan(
             _read,
@@ -310,25 +310,25 @@ def async_setup_services(hass: HomeAssistant) -> None:
             except asyncio.CancelledError:
                 _notify(
                     hass,
-                    f"Jupiter Vollsuche '{label}' angehalten",
+                    f"Jupiter Modbus-Registerscan '{label}' angehalten",
                     _progress_text(scan.progress)
                     + "\n\nDerselbe Aufruf mit derselben Bezeichnung setzt fort.",
                 )
                 raise
             except ScanAborted as err:
-                _LOGGER.warning("Vollsuche '%s' abgebrochen: %s", label, err)
+                _LOGGER.warning("Modbus-Registerscan '%s' abgebrochen: %s", label, err)
                 _notify(
                     hass,
-                    f"Jupiter Vollsuche '{label}' abgebrochen",
+                    f"Jupiter Modbus-Registerscan '{label}' abgebrochen",
                     f"{err}. {_progress_text(scan.progress)}\n\n"
                     "Derselbe Aufruf mit derselben Bezeichnung setzt fort.",
                 )
                 return
             except Exception as err:  # noqa: BLE001 - Hintergrundaufgabe
-                _LOGGER.warning("Vollsuche '%s' mit Fehler beendet: %s", label, err)
+                _LOGGER.warning("Modbus-Registerscan '%s' mit Fehler beendet: %s", label, err)
                 _notify(
                     hass,
-                    f"Jupiter Vollsuche '{label}' mit Fehler beendet",
+                    f"Jupiter Modbus-Registerscan '{label}' mit Fehler beendet",
                     f"{err}. {_progress_text(scan.progress)}\n\n"
                     "Derselbe Aufruf mit derselben Bezeichnung setzt fort.",
                 )
@@ -340,10 +340,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
             hass.bus.async_fire(
                 EVENT_FULL_SCAN, {"label": label, "path": report, **short}
             )
-            _LOGGER.info("Vollsuche '%s' fertig: %s", label, report)
+            _LOGGER.info("Modbus-Registerscan '%s' fertig: %s", label, report)
             _notify(
                 hass,
-                f"Jupiter Vollsuche '{label}' fertig",
+                f"Jupiter Modbus-Registerscan '{label}' fertig",
                 f"{short['mit_wert']} Register mit Wert in "
                 f"{', '.join(short['bereiche']) or 'keinem Bereich'}; "
                 f"auffaellig: {', '.join(short['auffaellig']) or 'keine'}; "
@@ -351,15 +351,15 @@ def async_setup_services(hass: HomeAssistant) -> None:
             )
 
         task = entry.async_create_background_task(
-            hass, _run(), f"{DOMAIN} Vollsuche {label}"
+            hass, _run(), f"{DOMAIN} Modbus-Registerscan {label}"
         )
         _scans(hass)[entry.entry_id] = _RunningScan(task=task, scan=scan, label=label)
         _LOGGER.info(
-            "Vollsuche '%s' gestartet: 0x%04X-0x%04X, Datei %s", label, start, end, path
+            "Modbus-Registerscan '%s' gestartet: 0x%04X-0x%04X, Datei %s", label, start, end, path
         )
         _notify(
             hass,
-            f"Jupiter Vollsuche '{label}' gestartet",
+            f"Jupiter Modbus-Registerscan '{label}' gestartet",
             f"0x{start:04X}-0x{end:04X}, {end - start + 1} Adressen. Alle "
             "fuenf Minuten erscheint hier der Stand.",
         )
@@ -369,7 +369,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entry = _entry_for(hass, call.data.get("entry_id"))
         progress = await async_stop_full_scan(hass, entry.entry_id)
         if progress is None:
-            return {"status": "keine Vollsuche aktiv"}
+            return {"status": "kein Modbus-Registerscan aktiv"}
         return {"status": "angehalten", **progress.as_dict()}
 
     hass.services.async_register(

@@ -279,7 +279,7 @@ def test_full_scan_runs_in_background_and_reports(tmp_path):
             {"label": "Test Lauf", "start": 0x0020, "end": 0x002C, "delay": 0},
         )
         assert reply["status"] == "gestartet"
-        assert reply["path"].endswith("vollsuche_test_lauf.jsonl")
+        assert reply["path"].endswith("registerscan_test_lauf.jsonl")
         running = hass.data[services.DATA_FULL_SCANS]["e1"]
         await running.task
         assert "e1" not in hass.data[services.DATA_FULL_SCANS]
@@ -311,10 +311,10 @@ def test_full_scan_refuses_second_run_and_stops(tmp_path):
         assert stopped["status"] == "angehalten"
         assert stopped["erledigt"] >= 1
         again = await _call(hass, SERVICE_FULL_SCAN_STOP, {})
-        assert again["status"] == "keine Vollsuche aktiv"
+        assert again["status"] == "kein Modbus-Registerscan aktiv"
 
         # Fortsetzen: dieselbe Bezeichnung fragt Erledigtes nicht erneut.
-        path = os.path.join(str(tmp_path), "marstek_jupiter", "vollsuche_lang.jsonl")
+        path = os.path.join(str(tmp_path), "marstek_jupiter", "registerscan_lang.jsonl")
         before = len(open(path, encoding="utf-8").read().splitlines())
         assert before == stopped["erledigt"]
         await _call(

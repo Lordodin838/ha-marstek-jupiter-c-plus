@@ -226,15 +226,17 @@ SERVICES = {
             },
         },
         "full_scan": {
-            "name": "Vollsuche",
+            "name": "Modbus-Registerscan",
             "description": (
-                "Fragt jede Adresse des gewählten Bereichs einzeln ab und findet "
-                "so auch einzelne Register zwischen toten Nachbarn. Der ganze "
-                "Adressraum dauert rund neun Stunden und läuft im Hintergrund; "
-                "der Stand erscheint alle fünf Minuten als Benachrichtigung. "
-                "Derselbe Aufruf mit derselben Bezeichnung setzt eine "
-                "angehaltene Suche fort. Für 0x0026-0x0029 muss der Modbus-"
-                "Timeout des Gateways fest auf mindestens 4500 ms stehen."
+                "Durchsucht den Modbus-Adressraum des Jupiter und zeigt, auf "
+                "welchen Holding-Registern das Gerät antwortet. Fragt jede "
+                "Adresse einzeln ab und findet so auch einzelne Register "
+                "zwischen unbenutzten Adressen - nützlich nach einem "
+                "Firmware-Update. Der ganze Adressraum dauert rund neun Stunden "
+                "und läuft im Hintergrund; der Stand erscheint alle fünf Minuten "
+                "als Benachrichtigung. Derselbe Aufruf mit derselben Bezeichnung "
+                "setzt einen angehaltenen Scan fort. Für 0x0026-0x0029 muss der "
+                "Modbus-Timeout des Gateways fest auf mindestens 4500 ms stehen."
             ),
             "fields": {
                 "label": {
@@ -254,10 +256,10 @@ SERVICES = {
             },
         },
         "full_scan_stop": {
-            "name": "Vollsuche anhalten",
+            "name": "Modbus-Registerscan anhalten",
             "description": (
-                "Hält eine laufende Vollsuche an. Der Stand bleibt gespeichert; "
-                "die Vollsuche mit derselben Bezeichnung setzt dort fort."
+                "Hält einen laufenden Modbus-Registerscan an. Der Stand bleibt "
+                "gespeichert; derselbe Scan mit derselben Bezeichnung setzt dort fort."
             ),
         },
         "read_register": {
@@ -295,15 +297,17 @@ SERVICES = {
             },
         },
         "full_scan": {
-            "name": "Full scan",
+            "name": "Modbus register scan",
             "description": (
-                "Reads every address of the chosen range on its own, so it also "
-                "finds single registers between dead neighbours. The whole "
-                "address space takes about nine hours and runs in the "
-                "background; progress is posted as a notification every five "
-                "minutes. The same call with the same label resumes a stopped "
-                "scan. For 0x0026-0x0029 the gateway's Modbus timeout must be "
-                "fixed at 4500 ms or more."
+                "Scans the Modbus address space of the Jupiter and shows which "
+                "holding registers the device answers. Asks every address on its "
+                "own, so it also finds single registers between unused "
+                "addresses - useful after a firmware update. The whole address "
+                "space takes about nine hours and runs in the background; "
+                "progress is posted as a notification every five minutes. The "
+                "same call with the same label resumes a stopped scan. For "
+                "0x0026-0x0029 the gateway's Modbus timeout must be fixed at "
+                "4500 ms or more."
             ),
             "fields": {
                 "label": {
@@ -323,9 +327,9 @@ SERVICES = {
             },
         },
         "full_scan_stop": {
-            "name": "Stop full scan",
+            "name": "Stop Modbus register scan",
             "description": (
-                "Stops a running full scan. Progress is kept; the full scan with "
+                "Stops a running Modbus register scan. Progress is kept; the scan with "
                 "the same label resumes from there."
             ),
         },
@@ -420,7 +424,7 @@ EXCEPTIONS = {
             "message": "Noch kein Wert gelesen: {error}"
         },
         "full_scan_running": {
-            "message": "Die Vollsuche '{label}' läuft bereits. Erst anhalten."
+            "message": "Der Modbus-Registerscan '{label}' läuft bereits. Erst anhalten."
         },
         "full_scan_range": {
             "message": "Startadresse 0x{start} liegt hinter der Endadresse 0x{end}."
@@ -450,7 +454,7 @@ EXCEPTIONS = {
             "message": "No value read yet: {error}"
         },
         "full_scan_running": {
-            "message": "The full scan '{label}' is already running. Stop it first."
+            "message": "The Modbus register scan '{label}' is already running. Stop it first."
         },
         "full_scan_range": {
             "message": "Start address 0x{start} lies after end address 0x{end}."

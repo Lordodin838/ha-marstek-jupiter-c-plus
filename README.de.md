@@ -281,7 +281,7 @@ bei nur einem wird es automatisch genommen.
 | Dienst | Wofür | Dauer |
 |---|---|---|
 | `register_dump` | Abzug aller lesbaren Register, z. B. vor und nach einem Firmware-Update | wenige Minuten |
-| `full_scan` | jede Adresse einzeln – findet auch Register zwischen toten Nachbarn | rund 9 h, im Hintergrund |
+| `full_scan` | Modbus-Registerscan: jede Adresse einzeln – findet auch Register zwischen unbenutzten Adressen | rund 9 h, im Hintergrund |
 | `read_register` | bis zu 8 Register auf einmal lesen | sofort |
 
 Die Ergebnisse landen in `config/marstek_jupiter/`.
@@ -303,17 +303,17 @@ Ereignis `marstek_jupiter_register_dump`.
 
 `sweep: true` tastet zusätzlich den ganzen Adressraum grob ab. Das findet
 neue Blöcke, aber keine Einzelgänger zwischen toten Nachbarn – dafür ist
-die Vollsuche da.
+der Modbus-Registerscan da.
 
 </details>
 
 <details>
-<summary><b>Vollsuche – <code>marstek_jupiter.full_scan</code></b></summary>
+<summary><b>Modbus-Registerscan – <code>marstek_jupiter.full_scan</code></b></summary>
 
 ```yaml
 action: marstek_jupiter.full_scan
 data:
-  label: vollsuche
+  label: registerscan
   start: 0
   end: 65535
 ```
@@ -325,7 +325,7 @@ läuft währenddessen normal weiter.
 - **Stand:** alle fünf Minuten als Benachrichtigung, am Ende eine
   Zusammenfassung und das Ereignis `marstek_jupiter_full_scan`.
 - **Fortsetzen:** Jede Adresse wird sofort in
-  `vollsuche_<label>.jsonl` geschrieben. Nach einem Neustart oder nach
+  `registerscan_<label>.jsonl` geschrieben. Nach einem Neustart oder nach
   `marstek_jupiter.full_scan_stop` setzt derselbe Aufruf mit derselben
   Bezeichnung dort fort; `restart: true` legt die alte Datei beiseite und
   beginnt neu.
@@ -375,8 +375,8 @@ response_variable: ergebnis
 <details>
 <summary><b>Registerkarte</b></summary>
 
-Vermessen am Jupiter C 800 W (Vollsuche über alle 65 536 Adressen,
-30.09. und 14.12.2026). Gültig sind genau vier Bereiche mit zusammen
+Vermessen am Jupiter C 800 W mit einem Modbus-Registerscan über alle 65 536
+Adressen. Gültig sind genau vier Bereiche mit zusammen
 65 Registern: `0x0001`–`0x002A`, `0x1000`–`0x100A`, `0x1100`–`0x1105`,
 `0x1200`–`0x1205`. Die Firmware-Updates auf BMS 39 und EMS 143 haben
 daran nichts geändert.
@@ -456,9 +456,9 @@ gescheiterte Lesungen in Folge machen den Block nicht verfügbar.
 | Prüfung | fängt ab |
 |---|---|
 | Jeder Wert in seinem Bereich (`VALID_RANGES` in `const.py`) | unsinnige Werte, vertauschte Blöcke |
-| PV-Leistung höchstens Spannung × Strom je Eingang | vertauschte Blöcke (13.12.2026: PV4 407 W bei 0 V) |
-| Batteriespannung passt zu 16 Zellen (±2,0 V) | vertauschte Blöcke (13.12.2026: Ladezustand 0 %, 48,8 V statt 52 V) |
-| Keine Antwort nur aus Nullen, wo ein Wert nie 0 sein kann | leere Antworten (09.12.2026: Ladezustand 0 %, 0,0 °C) |
+| PV-Leistung höchstens Spannung × Strom je Eingang | vertauschte Blöcke (z. B. PV-Leistung bei 0 V) |
+| Batteriespannung passt zu 16 Zellen (±2,0 V) | vertauschte Blöcke (z. B. Ladezustand 0 %) |
+| Keine Antwort nur aus Nullen, wo ein Wert nie 0 sein kann | leere Antworten (Ladezustand 0 %, 0,0 °C) |
 
 Netzleistung (`0x000D`) und Temperatur (`0x000E`) werden als **int16**
 gelesen. Die verbreitete Community-Karte führt `0x000D` als unsigned – ein
@@ -475,8 +475,8 @@ als 65516 statt −2,0 °C.
   dasselbe. Nicht wegfiltern.
 - **`0x0011` ist der Fehlercode**, nicht der Batteriestrom. Das Register
   liefert dezimal, was das Handbuch hexadezimal notiert (1062 = 0x426).
-- **Fehlercode 426 = Netz getrennt.** Nicht im Handbuch; am 13.12.2026
-  zweimal beim Ziehen des Netzsteckers beobachtet.
+- **Fehlercode 426 = Netz getrennt.** Nicht im Handbuch; das Gerät meldet
+  ihn, sobald die Verbindung zum Netz unterbrochen ist.
 - **`0x0020` / `0x0021` sind Zellspannungen**, keine Temperaturen: Wert mal
   16 Zellen ergibt die Batteriespannung.
 - **Nach einem Firmware-Update** kann die Phasendiagnose auf 0 stehen, und
@@ -564,7 +564,7 @@ geänderte Einheit, dort die Einheit der alten Statistik anpassen.
 2. In HACS bzw. im Marketplace die Integration *entfernen* und neu
    starten (bei Installation von Hand: den Ordner
    `config/custom_components/marstek_jupiter` löschen).
-3. Optional: `config/marstek_jupiter/` mit Registerabzügen und Vollsuchen
+3. Optional: `config/marstek_jupiter/` mit Registerabzügen und Registerscans
    löschen.
 
 ---

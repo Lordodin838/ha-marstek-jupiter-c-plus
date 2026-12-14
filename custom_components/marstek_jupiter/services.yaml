@@ -35,16 +35,16 @@ register_dump:
         text:
 
 full_scan:
-  name: Full scan
+  name: Modbus register scan
   description: >
-    Reads every address of the chosen range on its own and writes
-    marstek_jupiter/vollsuche_<label>.jsonl and .txt. Runs in the
+    Scans the Modbus address space of the Jupiter address by address and
+    writes marstek_jupiter/registerscan_<label>.jsonl and .txt. Runs in the
     background; the same label resumes a stopped scan.
   fields:
     label:
       required: false
-      default: vollsuche
-      example: vollsuche
+      default: registerscan
+      example: registerscan
       selector:
         text:
     start:
@@ -89,8 +89,8 @@ full_scan:
         text:
 
 full_scan_stop:
-  name: Stop full scan
-  description: Stops a running full scan; progress is kept.
+  name: Stop Modbus register scan
+  description: Stops a running Modbus register scan; progress is kept.
   fields:
     entry_id:
       name: Entry ID

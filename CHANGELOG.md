@@ -23,30 +23,29 @@ EE11C.
   address). Entities, history and options are kept. Because the Elfin
   accepts only one connection, the running poll hands it over for the
   test; the entry is reloaded once, and only if something changed.
-- **Full scan (`marstek_jupiter.full_scan`).** Reads every address of a
-  range on its own and so also finds single registers between dead
-  neighbours. Runs in the background next to the regular polling (about
-  nine hours for the whole address space), posts its progress as a
-  notification every five minutes and writes each address to
-  `config/marstek_jupiter/vollsuche_<label>.jsonl` at once; the same call
-  with the same label resumes. `marstek_jupiter.full_scan_stop` stops it.
-  Fires `marstek_jupiter_full_scan` with a summary when done. On the
-  device it found the same 65 registers as the external scan of
-  30.09.2026.
+- **Full Modbus register scan (`marstek_jupiter.full_scan`).** Scans the
+  whole Modbus address space of the Jupiter (0x0000–0xFFFF) and shows
+  which holding registers the device answers. Unlike the register dump,
+  which only probes in blocks, it asks every address on its own and so
+  also finds a single register between unused addresses. Useful after a
+  firmware update, to see whether Marstek added or moved registers. Runs
+  in the background while the integration keeps polling (about nine hours
+  for the whole range, or a chosen range only), posts its progress every
+  five minutes and ends with a report of all registers found. Started
+  again with the same label, an interrupted scan continues where it
+  stopped; `marstek_jupiter.full_scan_stop` stops it.
 
 ### Fixed
 
-- **Swapped responses from the Elfin are discarded.** Now and then the
-  Elfin hands a late answer from the RS485 bus to the next request. Blocks
-  of the same length are then swapped, and neither transaction ID nor
-  length shows it – on 13.12.2026 state of charge 0 %, battery 48.8 V and
-  PV4 407 W at 0 V for one poll. A response now has to be consistent: PV
-  power at most voltage × current per input, battery voltage matching 16
-  cells (±2.0 V), every value within its limits. Otherwise the whole
-  response is discarded and the last good values stay.
-- **Responses made of zeros only are discarded** if their block holds a
-  value that can never be 0 (battery or cell voltage). Before, 0 % state
-  of charge and 0.0 °C got through for one poll.
+- **No more brief nonsense values.** Now and then the Elfin hands a late
+  answer to the next request, so values of one block landed in another –
+  for one poll the state of charge could drop to 0 % or a PV input could
+  show power at 0 V. A response now has to be consistent (PV power at most
+  voltage × current, battery voltage matching the cells, every value
+  within its limits); otherwise it is discarded and the last good values
+  stay.
+- **No more brief drops to 0 % and 0.0 °C.** The device sometimes sends a
+  response made of zeros only; it is now discarded.
 - **Device off at startup:** one log line instead of a traceback, and one
   connection attempt per round instead of three per block – the setup no
   longer hangs for over a minute.
@@ -60,9 +59,9 @@ EE11C.
 - **Log when a register block fails and recovers:** one warning, one info
   line on recovery. A Modbus exception is logged once per code instead of
   on every poll.
-- **Error code 426 is shown as "Netz getrennt" (grid disconnected).** Not
-  in the manual; observed twice on 13.12.2026 right after the grid plug
-  was pulled.
+- **Error code 426 is shown as "Netz getrennt" (grid disconnected).** It
+  is not in the manual; the device reports it as soon as the grid
+  connection is cut.
 - **Error messages and action fields translated** (English and German);
   icons for the error text sensor and all actions.
 - **Register dump:** the areas `0x1100`–`0x1105` and `0x1200`–`0x1205` are
@@ -86,31 +85,30 @@ EE11C.
   Weil der Elfin nur eine Verbindung annimmt, gibt die laufende Abfrage
   sie für den Test frei; neu geladen wird einmal und nur bei einer
   Änderung.
-- **Vollsuche (`marstek_jupiter.full_scan`).** Fragt jede Adresse eines
-  Bereichs einzeln ab und findet so auch einzelne Register zwischen toten
-  Nachbarn. Läuft im Hintergrund neben der normalen Abfrage (rund neun
-  Stunden für den ganzen Adressraum), meldet den Stand alle fünf Minuten
-  als Benachrichtigung und schreibt jede Adresse sofort nach
-  `config/marstek_jupiter/vollsuche_<label>.jsonl`; derselbe Aufruf mit
-  derselben Bezeichnung setzt fort. `marstek_jupiter.full_scan_stop` hält
-  sie an. Am Ende kommt das Ereignis `marstek_jupiter_full_scan` mit einer
-  Zusammenfassung. Am Gerät fand sie dieselben 65 Register wie die externe
-  Suche vom 30.09.2026.
+- **Vollständiger Modbus-Registerscan (`marstek_jupiter.full_scan`).**
+  Durchsucht den ganzen Modbus-Adressraum des Jupiter (0x0000–0xFFFF) und
+  zeigt, auf welchen Holding-Registern das Gerät antwortet. Anders als der
+  Registerabzug, der nur blockweise abtastet, fragt er jede Adresse
+  einzeln ab und findet so auch ein einzelnes Register zwischen unbenutzten
+  Adressen. Nützlich nach einem Firmware-Update, um zu sehen, ob Marstek
+  Register ergänzt oder verschoben hat. Läuft im Hintergrund, während die
+  Integration weiter abfragt (rund neun Stunden für den ganzen Bereich,
+  oder nur einen gewählten Bereich), meldet alle fünf Minuten den Stand
+  und endet mit einem Bericht aller gefundenen Register. Mit derselben
+  Bezeichnung neu gestartet, setzt ein unterbrochener Scan dort fort, wo er
+  aufgehört hat; `marstek_jupiter.full_scan_stop` hält ihn an.
 
 ### Behoben
 
-- **Vertauschte Antworten des Elfin werden verworfen.** Gelegentlich
-  ordnet der Elfin eine verspätete Antwort vom RS485-Bus der nächsten
-  Anfrage zu. Gleich lange Blöcke sind dann vertauscht, ohne dass
-  Transaktionsnummer oder Länge es verraten – am 13.12.2026 Ladezustand
-  0 %, Batterie 48,8 V und PV4 407 W bei 0 V für eine Abfrage. Eine
-  Antwort muss jetzt stimmig sein: PV-Leistung höchstens Spannung × Strom
-  je Eingang, Batteriespannung passend zu 16 Zellen (±2,0 V), jeder Wert
-  in seinem Bereich. Sonst wird die ganze Antwort verworfen, die letzten
-  guten Werte bleiben.
-- **Antworten nur aus Nullen werden verworfen**, wenn ihr Block einen
-  Wert enthält, der nie 0 sein kann (Batterie- oder Zellspannung). Bisher
-  kamen 0 % Ladezustand und 0,0 °C für eine Abfrage durch.
+- **Keine kurzen Unsinnswerte mehr.** Gelegentlich ordnet der Elfin eine
+  verspätete Antwort der nächsten Anfrage zu, dann landeten Werte eines
+  Blocks in einem anderen – für eine Abfrage konnte der Ladezustand auf
+  0 % fallen oder ein PV-Eingang Leistung bei 0 V zeigen. Eine Antwort
+  muss jetzt stimmig sein (PV-Leistung höchstens Spannung × Strom,
+  Batteriespannung passend zu den Zellen, jeder Wert in seinem Bereich);
+  sonst wird sie verworfen, die letzten guten Werte bleiben.
+- **Kein kurzer Sprung mehr auf 0 % und 0,0 °C.** Das Gerät schickt
+  gelegentlich eine Antwort nur aus Nullen; sie wird jetzt verworfen.
 - **Gerät beim Start aus:** eine Protokollzeile statt Traceback, und ein
   Verbindungsversuch je Runde statt drei je Block – die Einrichtung hängt
   nicht mehr über eine Minute.
@@ -124,8 +122,8 @@ EE11C.
 - **Protokoll bei Ausfall und Rückkehr eines Registerblocks:** eine
   Warnung, bei Rückkehr eine Info-Zeile. Eine Modbus-Exception steht
   einmal je Code im Protokoll statt bei jeder Abfrage.
-- **Fehlercode 426 heißt „Netz getrennt“.** Steht nicht im Handbuch; am
-  13.12.2026 zweimal direkt nach dem Ziehen des Netzsteckers beobachtet.
+- **Fehlercode 426 heißt „Netz getrennt“.** Er steht nicht im Handbuch;
+  das Gerät meldet ihn, sobald die Verbindung zum Netz unterbrochen ist.
 - **Fehlermeldungen und Felder der Dienste übersetzt** (Deutsch und
   Englisch); Symbole für den Fehlertext-Sensor und alle Dienste.
 - **Registerabzug:** Die Bereiche `0x1100`–`0x1105` und `0x1200`–`0x1205`

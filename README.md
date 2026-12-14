@@ -277,7 +277,7 @@ device; with only one it is picked automatically.
 | Service | Purpose | Duration |
 |---|---|---|
 | `register_dump` | snapshot of all readable registers, e.g. before and after a firmware update | a few minutes |
-| `full_scan` | every address on its own – also finds registers between dead neighbours | about 9 h, in the background |
+| `full_scan` | Modbus register scan: every address on its own – also finds registers between unused addresses | about 9 h, in the background |
 | `read_register` | read up to 8 registers at once | immediate |
 
 Results are written to `config/marstek_jupiter/`.
@@ -299,17 +299,17 @@ event `marstek_jupiter_register_dump` fires when done.
 
 `sweep: true` also probes the whole address space coarsely. That finds new
 blocks, but no single registers between dead neighbours – that is what
-the full scan is for.
+the Modbus register scan is for.
 
 </details>
 
 <details>
-<summary><b>Full scan – <code>marstek_jupiter.full_scan</code></b></summary>
+<summary><b>Modbus register scan – <code>marstek_jupiter.full_scan</code></b></summary>
 
 ```yaml
 action: marstek_jupiter.full_scan
 data:
-  label: fullscan
+  label: registerscan
   start: 0
   end: 65535
 ```
@@ -320,7 +320,7 @@ normally in the meantime.
 
 - **Progress:** every five minutes as a notification, at the end a
   summary and the event `marstek_jupiter_full_scan`.
-- **Resume:** every address is written to `vollsuche_<label>.jsonl` at
+- **Resume:** every address is written to `registerscan_<label>.jsonl` at
   once. After a restart or `marstek_jupiter.full_scan_stop`, the same call
   with the same label resumes there; `restart: true` sets the old file
   aside and starts over.
@@ -370,8 +370,8 @@ response_variable: result
 <details>
 <summary><b>Register map</b></summary>
 
-Measured on a Jupiter C 800 W (full scan over all 65,536 addresses,
-30.09. and 14.12.2026). Exactly four ranges with 65 registers in total
+Measured on a Jupiter C 800 W with a Modbus register scan over all 65,536
+addresses. Exactly four ranges with 65 registers in total
 are valid: `0x0001`–`0x002A`, `0x1000`–`0x100A`, `0x1100`–`0x1105`,
 `0x1200`–`0x1205`. The firmware updates to BMS 39 and EMS 143 did not
 change them.
@@ -450,9 +450,9 @@ the block unavailable.
 | Check | Catches |
 |---|---|
 | Every value within its limits (`VALID_RANGES` in `const.py`) | nonsense values, swapped blocks |
-| PV power at most voltage × current per input | swapped blocks (13.12.2026: PV4 407 W at 0 V) |
-| Battery voltage matches 16 cells (±2.0 V) | swapped blocks (13.12.2026: state of charge 0 %, 48.8 V instead of 52 V) |
-| No response of zeros only where a value can never be 0 | empty responses (09.12.2026: state of charge 0 %, 0.0 °C) |
+| PV power at most voltage × current per input | swapped blocks (e.g. PV power at 0 V) |
+| Battery voltage matches 16 cells (±2.0 V) | swapped blocks (e.g. state of charge 0 %) |
+| No response of zeros only where a value can never be 0 | empty responses (state of charge 0 %, 0.0 °C) |
 
 Grid power (`0x000D`) and temperature (`0x000E`) are read as **int16**.
 The widely used community map lists `0x000D` as unsigned – grid import
@@ -469,8 +469,8 @@ out as 65516 instead of −2.0 °C.
   same. Don't filter it out.
 - **`0x0011` is the error code**, not the battery current. The register
   returns in decimal what the manual lists in hex (1062 = 0x426).
-- **Error code 426 = grid disconnected.** Not in the manual; observed
-  twice on 13.12.2026 when the grid plug was pulled.
+- **Error code 426 = grid disconnected.** Not in the manual; the device
+  reports it as soon as the grid connection is cut.
 - **`0x0020` / `0x0021` are cell voltages**, not temperatures: value times
   16 cells equals the battery voltage.
 - **After a firmware update** the phase detection may show 0, and the

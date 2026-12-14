@@ -67,8 +67,8 @@
       }
     },
     "full_scan": {
-      "name": "Vollsuche",
-      "description": "Fragt jede Adresse des gewählten Bereichs einzeln ab und findet so auch einzelne Register zwischen toten Nachbarn. Der ganze Adressraum dauert rund neun Stunden und läuft im Hintergrund; der Stand erscheint alle fünf Minuten als Benachrichtigung. Derselbe Aufruf mit derselben Bezeichnung setzt eine angehaltene Suche fort. Für 0x0026-0x0029 muss der Modbus-Timeout des Gateways fest auf mindestens 4500 ms stehen.",
+      "name": "Modbus-Registerscan",
+      "description": "Durchsucht den Modbus-Adressraum des Jupiter und zeigt, auf welchen Holding-Registern das Gerät antwortet. Fragt jede Adresse einzeln ab und findet so auch einzelne Register zwischen unbenutzten Adressen - nützlich nach einem Firmware-Update. Der ganze Adressraum dauert rund neun Stunden und läuft im Hintergrund; der Stand erscheint alle fünf Minuten als Benachrichtigung. Derselbe Aufruf mit derselben Bezeichnung setzt einen angehaltenen Scan fort. Für 0x0026-0x0029 muss der Modbus-Timeout des Gateways fest auf mindestens 4500 ms stehen.",
       "fields": {
         "label": {
           "name": "Bezeichnung",
@@ -97,8 +97,8 @@
       }
     },
     "full_scan_stop": {
-      "name": "Vollsuche anhalten",
-      "description": "Hält eine laufende Vollsuche an. Der Stand bleibt gespeichert; die Vollsuche mit derselben Bezeichnung setzt dort fort.",
+      "name": "Modbus-Registerscan anhalten",
+      "description": "Hält einen laufenden Modbus-Registerscan an. Der Stand bleibt gespeichert; derselbe Scan mit derselben Bezeichnung setzt dort fort.",
       "fields": {
         "entry_id": {
           "name": "Eintrag",
@@ -158,7 +158,7 @@
       "message": "Noch kein Wert gelesen: {error}"
     },
     "full_scan_running": {
-      "message": "Die Vollsuche '{label}' läuft bereits. Erst anhalten."
+      "message": "Der Modbus-Registerscan '{label}' läuft bereits. Erst anhalten."
     },
     "full_scan_range": {
       "message": "Startadresse 0x{start} liegt hinter der Endadresse 0x{end}."

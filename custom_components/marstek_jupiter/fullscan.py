@@ -1,4 +1,4 @@
-"""Vollsuche: jede Adresse des 16-Bit-Raums einzeln, fortsetzbar.
+"""Modbus-Registerscan (Vollsuche): jede Adresse des 16-Bit-Raums einzeln, fortsetzbar.
 
 Warum einzeln: eine Anfrage, die auch nur eine tote Adresse beruehrt,
 scheitert komplett. Ein gueltiges Register zwischen toten Nachbarn findet
@@ -157,7 +157,7 @@ def summarize(done: dict[int, dict[str, Any]], label: str) -> tuple[str, dict[st
     slow = [a for a in values if float(done[a].get("s", 0)) > 1.0]
 
     lines = [
-        "Vollsuche Marstek Jupiter C+",
+        "Modbus-Registerscan Marstek Jupiter C+",
         f"label: {label}",
         f"{len(done)} Adressen geprueft, {len(values)} mit Wert, "
         f"{len(odd)} auffaellig, {len(dropouts)} Aussetzer",

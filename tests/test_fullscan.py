@@ -41,7 +41,7 @@ async def test_finds_every_register_in_range(tmp_path):
     sim = JupiterSimulator()
     port = await sim.start()
     client = JupiterModbusClient("127.0.0.1", port, timeout=2, message_wait=0.0)
-    path = str(tmp_path / "vollsuche_test.jsonl")
+    path = str(tmp_path / "registerscan_test.jsonl")
     try:
         scan = FullScan(
             lambda a: client.read_holding(a, 1), _executor, path, 0x0000, 0x0030,
@@ -63,7 +63,7 @@ async def test_finds_every_register_in_range(tmp_path):
 
 
 async def test_resumes_without_asking_again(tmp_path):
-    path = str(tmp_path / "vollsuche_resume.jsonl")
+    path = str(tmp_path / "registerscan_resume.jsonl")
     with open(path, "w", encoding="utf-8") as handle:
         for address in range(0x10):
             handle.write(json.dumps({"a": f"0x{address:04X}", "s": 0.2, "w": 7}) + "\n")
