@@ -2,7 +2,7 @@
 
 Hintergrund: In 1.2.0b1 waren die beiden neuen Leistungssensoren von Hand
 in translations/de.json und en.json eingetragen, fehlten aber in
-build_translations.py und damit in strings.json. Der naechste Lauf des
+tools/build_translations.py und damit in strings.json. Der naechste Lauf des
 Generators haette sie geloescht - und ohne Uebersetzungsschluessel faellt
 jede Entitaet auf den Geraetenamen zurueck, inklusive durchnummerierter
 Entity-IDs.

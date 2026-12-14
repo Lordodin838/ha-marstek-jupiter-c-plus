@@ -349,21 +349,43 @@ ist.
 
 ## 1.2.1
 
-Das Repository heißt jetzt `ha-marstek-jupiter-c-plus` — HACS nimmt keine Repository-Namen auf, die "HACS" enthalten. `documentation` und `issue_tracker` im Manifest sowie die Links in beiden READMEs zeigen auf den neuen Namen. Am Code der Integration ändert sich nichts. Alte Links leiten weiter, ein manuelles Eingreifen ist nicht nötig.
+The repository is now called `ha-marstek-jupiter-c-plus` – HACS does not
+accept repository names containing "HACS". The `documentation` and
+`issue_tracker` URLs in the manifest and the links in both READMEs point to
+the new name. No functional change; old links keep redirecting.
 
-The repository is now called `ha-marstek-jupiter-c-plus` — HACS does not accept repository names containing "HACS". The `documentation` and `issue_tracker` URLs in the manifest and the links in both READMEs point to the new name. No functional change. Old links keep redirecting, nothing to do on your side.
+Das Repository heißt jetzt `ha-marstek-jupiter-c-plus` – HACS nimmt keine
+Repository-Namen auf, die „HACS“ enthalten. `documentation` und
+`issue_tracker` im Manifest sowie die Links in beiden READMEs zeigen auf den
+neuen Namen. Am Code ändert sich nichts; alte Links leiten weiter.
 
 ---
 
 ## 1.2.0
 
-Erste reguläre Version der 1.2er-Reihe, inhaltlich identisch mit 1.2.0b2: die beiden Sensoren für Batterie-Ladeleistung und -Entladeleistung, `entry_id` für die Dienste, Testsuite auf pytest, CI auf Python 3.11 und 3.12, MQTT-Fehler-Fallback entfernt, Temperaturwerte unter 5 °C werden nicht mehr verworfen, Mindestversion Home Assistant 2024.11.0. Die vollständige Auflistung mit Begründungen steht im Abschnitt 1.2.0b2 weiter unten.
+Same content as 1.2.0b2, promoted to a stable release: battery charge and
+discharge power sensors, `entry_id` for the services, pytest test suite, CI
+on Python 3.11 and 3.12, MQTT error fallback removed, temperature readings
+below 5 °C no longer discarded, minimum Home Assistant version 2024.11.0.
+The full list is in the 1.2.0b2 section below.
 
-Same content as 1.2.0b2, promoted to a stable release: battery charge and discharge power sensors, `entry_id` for the services, pytest test suite, CI on Python 3.11 and 3.12, MQTT error fallback removed, temperature readings below 5 °C no longer discarded, minimum Home Assistant version 2024.11.0. See the 1.2.0b2 section below for the full list.
+Erste reguläre Version der 1.2er-Reihe, inhaltlich identisch mit 1.2.0b2:
+Sensoren für Batterie-Lade- und -Entladeleistung, `entry_id` für die
+Dienste, Testsuite auf pytest, CI auf Python 3.11 und 3.12,
+MQTT-Fehler-Fallback entfernt, Temperaturwerte unter 5 °C werden nicht mehr
+verworfen, Mindestversion Home Assistant 2024.11.0. Die vollständige Liste
+steht im Abschnitt 1.2.0b2.
 
 ---
 
 ## 1.2.0b2
+
+1.2.0b1 was cut from a tree that did not yet contain the services, test suite and CI work
+described in its release notes. Everything listed there ships with this version.
+
+1.2.0b1 wurde aus einem Stand gebaut, der die in den Release-Notes beschriebene Arbeit an
+Diensten, Testsuite und CI noch nicht enthielt. Alles, was dort steht, ist mit dieser
+Version tatsächlich enthalten.
 
 ### New
 
@@ -372,7 +394,7 @@ Same content as 1.2.0b2, promoted to a stable release: battery charge and discha
   (zero otherwise), *discharge power* positive while it discharges. Both report W with
   the `power` device class and go straight into the Energy dashboard.
 
-### Improved
+### Changed
 
 - **Services `register_dump` and `read_register`** carry full names and descriptions and
   take an optional `entry_id` that selects the instance when more than one Jupiter is
@@ -408,23 +430,14 @@ Same content as 1.2.0b2, promoted to a stable release: battery charge and discha
   slip through between two polls. Lower the polling interval or act on the
   `marstek_jupiter_error` event if that matters to you.
 
-### Note
-
-1.2.0b1 was cut from a tree that did not yet contain the services, test suite and CI work
-described in its release notes. Everything listed there ships with this version.
-
----
-
-### Deutsch
-
-#### Neu
+### Neu
 
 - **Batterie Ladeleistung und Batterie Entladeleistung:** zwei Sensoren, abgeleitet aus
   *Batterieleistung (berechnet)*. *Ladeleistung* ist positiv, solange die Batterie lädt
   (sonst null), *Entladeleistung* positiv, solange sie entlädt. Beide liefern W mit der
   `power`-Device-Klasse und lassen sich direkt im Energie-Dashboard verwenden.
 
-#### Verbessert
+### Geändert
 
 - **Dienste `register_dump` und `read_register`** haben vollständige Namen und
   Beschreibungen und nehmen ein optionales `entry_id`, das bei mehreren eingerichteten
@@ -435,7 +448,7 @@ described in its release notes. Everything listed there ships with this version.
 - **CI-Workflow** führt pyflakes und die volle Suite parallel auf Python 3.11 und 3.12 aus.
 - **Dependabot** prüft wöchentlich die Versionen der GitHub Actions.
 
-#### Behoben
+### Behoben
 
 - **Temperatur wurde unter 5 °C verworfen.** Die Plausibilitätsgrenze für `0x000E` begann
   bei 5,0 °C. Steht das Gerät kalt, wurde damit den ganzen Winter jeder Messwert verworfen,
@@ -452,7 +465,7 @@ described in its release notes. Everything listed there ships with this version.
   verlässt sich darauf, dass der Options-Flow `config_entry` selbst mitbringt — auf 2024.8
   scheitert die Einrichtung, statt eine zu alte Version zu melden.
 
-#### Entfernt
+### Entfernt
 
 - **MQTT-Fehlercode-Fallback:** das Optionsfeld „MQTT-Fehlersensor als zweite Quelle" ist
   entfallen, und mit ihm der Code dahinter. Fehlercodes werden ausschließlich über Modbus
@@ -460,31 +473,60 @@ described in its release notes. Everything listed there ships with this version.
   kann zwischen zwei Abfragen durchrutschen. Wen das stört, setzt den Abfragetakt herunter
   oder wertet das Ereignis `marstek_jupiter_error` aus.
 
-#### Hinweis
-
-1.2.0b1 wurde aus einem Stand gebaut, der die in den Release-Notes beschriebene Arbeit an
-Diensten, Testsuite und CI noch nicht enthielt. Alles, was dort steht, ist mit dieser
-Version tatsächlich enthalten.
-
 ---
 
 ## 1.2.0b1
 
-Enthielt tatsächlich nur die beiden neuen Leistungssensoren und Dependabot. Die übrigen
-Punkte der Release-Notes kamen erst mit 1.2.0b2 ins Repository.
+Only contained the two new power sensors and Dependabot. The other items of
+its release notes reached the repository with 1.2.0b2.
+
+Enthielt tatsächlich nur die beiden neuen Leistungssensoren und Dependabot.
+Die übrigen Punkte der Release-Notes kamen erst mit 1.2.0b2 ins Repository.
 
 ---
 
 ## 1.1.0
 
-- Energiezähler: PV Energie, Batterie geladen/entladen
-- Status- und Diagnose-Entitäten entfernt
-- TCP-Reconnect-Logik verbessert
+### New
+
+- Energy meters: PV energy, battery charged, battery discharged.
+
+### Changed
+
+- TCP reconnect logic improved.
+
+### Removed
+
+- Status and diagnostic entities without a known meaning.
+
+### Neu
+
+- Energiezähler: PV Energie, Batterie geladen, Batterie entladen.
+
+### Geändert
+
+- TCP-Wiederverbindung verbessert.
+
+### Entfernt
+
+- Status- und Diagnose-Entitäten ohne bekannte Bedeutung.
+
+---
 
 ## 1.0.1
 
-- Bugfix: Setup-Fehler (NameError entry)
+### Fixed
+
+- Setup error (`NameError` on `entry`).
+
+### Behoben
+
+- Fehler beim Einrichten (`NameError` bei `entry`).
+
+---
 
 ## 1.0.0
 
-- Erste stabile Version
+First stable version.
+
+Erste stabile Version.

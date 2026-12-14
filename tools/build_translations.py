@@ -9,7 +9,7 @@ Repository.
 import json
 import os
 
-BASE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "custom_components", "marstek_jupiter")
 
 # key: (deutsch, englisch)
