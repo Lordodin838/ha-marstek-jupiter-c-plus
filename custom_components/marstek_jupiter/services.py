@@ -18,6 +18,7 @@ from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -166,12 +167,11 @@ def _scans(hass: HomeAssistant) -> dict[str, _RunningScan]:
 
 
 def _notify(hass: HomeAssistant, title: str, message: str) -> None:
-    hass.async_create_task(
-        hass.services.async_call(
-            "persistent_notification",
-            "create",
-            {"title": title, "message": message, "notification_id": NOTIFICATION_ID},
-        )
+    # Direkt ueber die Hilfsfunktion statt ueber den Dienst: kein eigener
+    # Task, dessen Fehler niemand sieht, und dieselbe ID ersetzt die
+    # vorige Meldung.
+    persistent_notification.async_create(
+        hass, message, title=title, notification_id=NOTIFICATION_ID
     )
 
 
@@ -283,7 +283,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             return await client.read_holding(address, 1)
 
         def _on_progress(progress: Progress) -> None:
-            _notify(hass, f"Jupiter Modbus-Registerscan '{label}' laeuft", _progress_text(progress))
+            _notify(hass, f"Jupiter Modbus-Registerscan „{label}“ laeuft", _progress_text(progress))
 
         scan = FullScan(
             _read,
@@ -310,7 +310,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             except asyncio.CancelledError:
                 _notify(
                     hass,
-                    f"Jupiter Modbus-Registerscan '{label}' angehalten",
+                    f"Jupiter Modbus-Registerscan „{label}“ angehalten",
                     _progress_text(scan.progress)
                     + "\n\nDerselbe Aufruf mit derselben Bezeichnung setzt fort.",
                 )
@@ -319,7 +319,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 _LOGGER.warning("Modbus-Registerscan '%s' abgebrochen: %s", label, err)
                 _notify(
                     hass,
-                    f"Jupiter Modbus-Registerscan '{label}' abgebrochen",
+                    f"Jupiter Modbus-Registerscan „{label}“ abgebrochen",
                     f"{err}. {_progress_text(scan.progress)}\n\n"
                     "Derselbe Aufruf mit derselben Bezeichnung setzt fort.",
                 )
@@ -328,7 +328,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 _LOGGER.warning("Modbus-Registerscan '%s' mit Fehler beendet: %s", label, err)
                 _notify(
                     hass,
-                    f"Jupiter Modbus-Registerscan '{label}' mit Fehler beendet",
+                    f"Jupiter Modbus-Registerscan „{label}“ mit Fehler beendet",
                     f"{err}. {_progress_text(scan.progress)}\n\n"
                     "Derselbe Aufruf mit derselben Bezeichnung setzt fort.",
                 )
@@ -343,7 +343,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
             _LOGGER.info("Modbus-Registerscan '%s' fertig: %s", label, report)
             _notify(
                 hass,
-                f"Jupiter Modbus-Registerscan '{label}' fertig",
+                f"Jupiter Modbus-Registerscan „{label}“ fertig",
                 f"{short['mit_wert']} Register mit Wert in "
                 f"{', '.join(short['bereiche']) or 'keinem Bereich'}; "
                 f"auffaellig: {', '.join(short['auffaellig']) or 'keine'}; "
@@ -359,7 +359,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
         )
         _notify(
             hass,
-            f"Jupiter Modbus-Registerscan '{label}' gestartet",
+            f"Jupiter Modbus-Registerscan „{label}“ gestartet",
             f"0x{start:04X}-0x{end:04X}, {end - start + 1} Adressen. Alle "
             "fuenf Minuten erscheint hier der Stand.",
         )

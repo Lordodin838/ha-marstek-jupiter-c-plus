@@ -59,6 +59,7 @@ class FakeHass:
         self.data: dict = {}
         self.tasks: list = []
         self.services = FakeServices()
+        self.notifications: list = []
         self.fired: list = []
         self.bus = type(
             "Bus", (), {"async_fire": lambda _s, event, data: self.fired.append((event, data))}
@@ -291,7 +292,7 @@ def test_full_scan_runs_in_background_and_reports(tmp_path):
         assert event == EVENT_FULL_SCAN
         assert data["mit_wert"] == 11 and data["auffaellig"] == []
         await asyncio.gather(*hass.tasks)
-        titles = [c[2]["title"] for c in hass.services.calls]
+        titles = [n["title"] for n in hass.notifications]
         assert any("gestartet" in t for t in titles)
         assert any("fertig" in t for t in titles)
 
@@ -369,7 +370,7 @@ def test_full_scan_failure_frees_the_slot(tmp_path, monkeypatch, error, title):
         await hass.data[services.DATA_FULL_SCANS]["e1"].task
         assert "e1" not in hass.data[services.DATA_FULL_SCANS]
         await asyncio.gather(*hass.tasks)
-        titles = [c[2]["title"] for c in hass.services.calls]
+        titles = [n["title"] for n in hass.notifications]
         assert any(title in t for t in titles)
         # Ein neuer Aufruf wird angenommen.
         reply = await _call(hass, SERVICE_FULL_SCAN, {"label": "x", "start": 0, "end": 1})

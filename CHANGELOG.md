@@ -53,6 +53,9 @@ EE11C.
   round. Measured: 2 = the start address does not exist; 3 = more than 8
   registers or a request running past the end of a range. The
   `read_register` action gives the matching hint for each code.
+- **Minimum Home Assistant version is now 2024.12.0.** On 2024.11 the
+  *Configure* dialog (options) could not be opened – this was already the
+  case in 1.3.0. HACS offers the update from 2024.12 on.
 
 ### Changed
 
@@ -116,6 +119,9 @@ EE11C.
   Gemessen: 2 = die Startadresse gibt es nicht; 3 = mehr als 8 Register
   oder eine Anfrage über das Ende eines Bereichs hinaus. Der Dienst
   `read_register` gibt zu jedem Code den passenden Hinweis.
+- **Mindestversion von Home Assistant ist jetzt 2024.12.0.** Unter 2024.11
+  ließ sich der Dialog *Konfigurieren* (Einstellungen) nicht öffnen – das
+  war schon in 1.3.0 so. HACS bietet das Update ab 2024.12 an.
 
 ### Geändert
 

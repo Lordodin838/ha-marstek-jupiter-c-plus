@@ -374,7 +374,7 @@ class JupiterCoordinator(DataUpdateCoordinator[JupiterData]):
         """Uebersetzbare Fehlermeldung fuer Home Assistant.
 
         Bis etwa 2025 war UpdateFailed eine schlichte Exception ohne
-        Uebersetzung - dort bleibt es beim Text. Mindestversion ist 2024.11.
+        Uebersetzung - dort bleibt es beim Text. Mindestversion ist 2024.12.
         """
         unreachable = isinstance(err, ModbusConnectFailed)
         cls = _UPDATE_FAILED_UNREACHABLE if unreachable else UpdateFailed

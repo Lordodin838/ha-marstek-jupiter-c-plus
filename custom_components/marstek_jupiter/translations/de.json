@@ -140,7 +140,7 @@
       "message": "Keine geladene Jupiter-Integration gefunden."
     },
     "unknown_entry": {
-      "message": "Keine Jupiter-Instanz mit entry_id '{entry_id}' gefunden."
+      "message": "Keine Jupiter-Instanz mit entry_id „{entry_id}“ gefunden."
     },
     "multiple_entries": {
       "message": "Mehrere Jupiter-Instanzen vorhanden ({titles}). Bitte 'entry_id' im Aufruf angeben."
@@ -158,7 +158,7 @@
       "message": "Noch kein Wert gelesen: {error}"
     },
     "full_scan_running": {
-      "message": "Der Modbus-Registerscan '{label}' läuft bereits. Erst anhalten."
+      "message": "Der Modbus-Registerscan „{label}“ läuft bereits. Erst anhalten."
     },
     "full_scan_range": {
       "message": "Startadresse 0x{start} liegt hinter der Endadresse 0x{end}."

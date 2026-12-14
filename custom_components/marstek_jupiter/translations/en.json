@@ -140,7 +140,7 @@
       "message": "No loaded Jupiter integration found."
     },
     "unknown_entry": {
-      "message": "No Jupiter instance with entry_id '{entry_id}' found."
+      "message": "No Jupiter instance with entry_id “{entry_id}” found."
     },
     "multiple_entries": {
       "message": "More than one Jupiter instance is set up ({titles}). Please add 'entry_id' to the call."
@@ -158,7 +158,7 @@
       "message": "No value read yet: {error}"
     },
     "full_scan_running": {
-      "message": "The Modbus register scan '{label}' is already running. Stop it first."
+      "message": "The Modbus register scan “{label}” is already running. Stop it first."
     },
     "full_scan_range": {
       "message": "Start address 0x{start} lies after end address 0x{end}."

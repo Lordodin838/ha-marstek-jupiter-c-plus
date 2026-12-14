@@ -67,7 +67,9 @@ jobs:
           if not match or not match.group(1).strip():
               print(f"::error::Kein Abschnitt '## {version}' in CHANGELOG.md")
               sys.exit(1)
-          open("/tmp/notes.md", "w", encoding="utf-8").write(match.group(1).strip() + "\n")
+          # Trennlinie (---) vor dem naechsten Abschnitt nicht mitnehmen
+          notes = re.sub(r"\n-{3,}\s*\Z", "", match.group(1).strip()).strip()
+          open("/tmp/notes.md", "w", encoding="utf-8").write(notes + "\n")
           EOF
           cat /tmp/notes.md
 

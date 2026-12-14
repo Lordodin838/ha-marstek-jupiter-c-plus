@@ -403,7 +403,7 @@ EXCEPTIONS = {
     "de": {
         "no_loaded_entry": {"message": "Keine geladene Jupiter-Integration gefunden."},
         "unknown_entry": {
-            "message": "Keine Jupiter-Instanz mit entry_id '{entry_id}' gefunden."
+            "message": "Keine Jupiter-Instanz mit entry_id „{entry_id}“ gefunden."
         },
         "multiple_entries": {
             "message": (
@@ -424,7 +424,7 @@ EXCEPTIONS = {
             "message": "Noch kein Wert gelesen: {error}"
         },
         "full_scan_running": {
-            "message": "Der Modbus-Registerscan '{label}' läuft bereits. Erst anhalten."
+            "message": "Der Modbus-Registerscan „{label}“ läuft bereits. Erst anhalten."
         },
         "full_scan_range": {
             "message": "Startadresse 0x{start} liegt hinter der Endadresse 0x{end}."
@@ -433,7 +433,7 @@ EXCEPTIONS = {
     "en": {
         "no_loaded_entry": {"message": "No loaded Jupiter integration found."},
         "unknown_entry": {
-            "message": "No Jupiter instance with entry_id '{entry_id}' found."
+            "message": "No Jupiter instance with entry_id “{entry_id}” found."
         },
         "multiple_entries": {
             "message": (
@@ -454,7 +454,7 @@ EXCEPTIONS = {
             "message": "No value read yet: {error}"
         },
         "full_scan_running": {
-            "message": "The Modbus register scan '{label}' is already running. Stop it first."
+            "message": "The Modbus register scan “{label}” is already running. Stop it first."
         },
         "full_scan_range": {
             "message": "Start address 0x{start} lies after end address 0x{end}."

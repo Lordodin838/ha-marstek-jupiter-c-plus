@@ -43,7 +43,7 @@
 
 1. **Marstek Jupiter C+** – getestet mit dem Jupiter C 800 W
 2. **Elfin EE11C** (LAN) oder **EW11** (WLAN) am RS485-Anschluss des Jupiter
-3. **Home Assistant 2024.11** oder neuer
+3. **Home Assistant 2024.12** oder neuer
 
 | Gerät | Stand |
 |---|---|
