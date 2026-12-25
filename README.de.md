@@ -47,7 +47,7 @@
 
 | Gerät | Stand |
 |---|---|
-| Jupiter C 800 W | ✅ getestet mit Firmware<br>143.39.213.110<br>142.37.213.110 |
+| Jupiter C 800 W | ✅ getestet mit Firmware<br>144.39.213.110<br>143.39.213.110<br>142.37.213.110<br>☑️ nur Registerkarte geprüft<br>138.37.213.110 |
 | Jupiter C 600 / 1000 W, Jupiter E 600 / 800 / 1000 W | ☑️ wird erkannt, nicht getestet |
 | Elfin EE11C (LAN) | ✅ getestet |
 | Elfin EW11 (WLAN) | ☑️ gleiche Funktion, nicht getestet |
@@ -378,8 +378,8 @@ response_variable: ergebnis
 Vermessen am Jupiter C 800 W mit einem Modbus-Registerscan über alle 65 536
 Adressen. Gültig sind genau vier Bereiche mit zusammen
 65 Registern: `0x0001`–`0x002A`, `0x1000`–`0x100A`, `0x1100`–`0x1105`,
-`0x1200`–`0x1205`. Die Firmware-Updates auf BMS 39 und EMS 143 haben
-daran nichts geändert.
+`0x1200`–`0x1205`. Die Firmware-Updates auf BMS 39, EMS 143 und
+EMS 144 haben daran nichts geändert.
 
 | Register | Inhalt |
 |---|---|

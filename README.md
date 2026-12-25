@@ -47,7 +47,7 @@
 
 | Device | Status |
 |---|---|
-| Jupiter C 800 W | ✅ tested with firmware<br>143.39.213.110<br>142.37.213.110 |
+| Jupiter C 800 W | ✅ tested with firmware<br>144.39.213.110<br>143.39.213.110<br>142.37.213.110<br>☑️ register map checked only<br>138.37.213.110 |
 | Jupiter C 600 / 1000 W, Jupiter E 600 / 800 / 1000 W | ☑️ recognised, not tested |
 | Elfin EE11C (LAN) | ✅ tested |
 | Elfin EW11 (Wi-Fi) | ☑️ same function, not tested |
@@ -373,8 +373,8 @@ response_variable: result
 Measured on a Jupiter C 800 W with a Modbus register scan over all 65,536
 addresses. Exactly four ranges with 65 registers in total
 are valid: `0x0001`–`0x002A`, `0x1000`–`0x100A`, `0x1100`–`0x1105`,
-`0x1200`–`0x1205`. The firmware updates to BMS 39 and EMS 143 did not
-change them.
+`0x1200`–`0x1205`. The firmware updates to BMS 39, EMS 143 and EMS 144
+did not change them.
 
 | Register | Content |
 |---|---|
